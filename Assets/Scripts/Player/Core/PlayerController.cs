@@ -2,6 +2,7 @@ using Cinemachine;
 using System;
 using System.Collections;
 using UnityEngine;
+using Player.Components;
 using UnityEngine.UIElements;
 
 public enum EDustType
@@ -75,7 +76,7 @@ public class PlayerController : MonoBehaviour,IDamageable
     public Collider2D MeleeCollider;
 
 
-
+    public PlayerInput Input { get; private set; }
     public Vector2 MovementInput { get; private set; }
 
     public bool IsFacingRight { get; private set; } = true;
@@ -89,6 +90,13 @@ public class PlayerController : MonoBehaviour,IDamageable
         OriginalLayer = gameObject.layer;
         Stats = GetComponent<PlayerStats>();
         m_inventory = GetComponent<PlayerInventory>();
+        Input = GetComponent<PlayerInput>();
+
+        if (Input == null)
+        {
+            Input = gameObject.AddComponent<PlayerInput>();
+            Debug.LogWarning("[PlayerController] 프리팹에 PlayerInput이 없어 런타임 추가했습니다. 프리팹에 직접 추가해 주세요");
+        }
 
         if (DifficultyManager.Instance.SelectedDifficulty == EGameDifficulty.Drizzle)
         {
@@ -115,20 +123,12 @@ public class PlayerController : MonoBehaviour,IDamageable
 
     private void Update()
     {
-        float horizontalInput = Input.GetAxisRaw("Horizontal");
-        float verticalInput = Input.GetAxisRaw("Vertical");
-
-        MovementInput = new Vector2(horizontalInput, verticalInput).normalized;
+        MovementInput = Input.Movement.normalized;   
         UpdateFacingDirection();
+
         if (m_CurrentState != null)
         {
             m_CurrentState.Update();
-        }
-        ////===============================아이템 테스트===============================
-        if (Input.GetKeyDown(KeyCode.UpArrow)) // 위 방향키 누를 때마다 확인
-        { 
-            Collider2D hit = CheckLadderUp();
-            //Debug.Log($"<color=yellow>[사다리 탐지기]</color> 위쪽 사다리 감지 결과: {(hit != null ? hit.name : "찾을 수 없음 (Null)")}");
         }
     }
 

@@ -26,7 +26,7 @@ public class PlayerIdleState : IState
 
     public void Update()
     {
-        float verticalInput = Input.GetAxisRaw("Vertical");
+        float verticalInput = m_Player.Input.Movement.y;
         if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
         {
             m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
@@ -42,20 +42,21 @@ public class PlayerIdleState : IState
         {
             m_Player.ChangeState(new PlayerWalkState(m_Player));
         }
-        if (Input.GetKeyDown(KeyCode.Space))
+
+        if (m_Player.Input.IsJumpPressed)
         {
             m_Player.ChangeState(new PlayerJumpState(m_Player));
             return;
         }
         // Z 스킬
-        if (Input.GetKeyDown(KeyCode.Z) && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
+        if (m_Player.Input.IsPrimaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
         {
             IState state = m_Player.GetPrimaryAttackState();
             if (state != null) m_Player.ChangeState(state);
             return;
         }
         // X 스킬
-        if (Input.GetKeyDown(KeyCode.X) && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
+        if (m_Player.Input.IsSecondaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
         {
             IState state = m_Player.GetSecondaryAttackState();
             if (state != null) m_Player.ChangeState(state);
@@ -63,7 +64,7 @@ public class PlayerIdleState : IState
         }
 
         // C 스킬 
-        if ((Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.C))
+        if (m_Player.Input.IsUtilitySkillPressed
              && m_Player.CooldownManager.IsSkillReady(SkillType.Utility_C))
         {
             IState state = m_Player.GetUtilitySkillState();
@@ -75,7 +76,7 @@ public class PlayerIdleState : IState
         }
 
         // V 스킬 
-        if (Input.GetKeyDown(KeyCode.V) && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
+        if (m_Player.Input.IsUltimateSkillPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
         {
             IState state = m_Player.GetUltimateSkillState();
             if (state != null) m_Player.ChangeState(state);

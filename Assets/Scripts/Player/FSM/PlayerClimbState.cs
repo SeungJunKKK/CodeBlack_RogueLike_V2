@@ -37,13 +37,13 @@ public class PlayerClimbState : IState
 
     public void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (m_Player.Input.IsJumpPressed)
         {
             m_Player.ChangeState(new PlayerJumpState(m_Player));
             return;
         }
 
-        float horizontalInput = Input.GetAxisRaw("Horizontal");
+        float horizontalInput = m_Player.Input.Movement.x;
         if (Mathf.Abs(horizontalInput) > 0.5f)
         {
             m_Player.ChangeState(new PlayerFallState(m_Player));
@@ -57,7 +57,7 @@ public class PlayerClimbState : IState
         }
 
         // ================= 기존 이동 로직 =================
-        float verticalInput = Input.GetAxisRaw("Vertical");
+        float verticalInput = m_Player.Input.Movement.y;
         float currentMoveSpeed = m_Player.Stats.MoveSpeed.Value > 0f ? m_Player.Stats.MoveSpeed.Value : 4f;
         float climbSpeed = currentMoveSpeed * 1.0f;
 
