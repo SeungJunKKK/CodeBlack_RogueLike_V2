@@ -448,8 +448,11 @@ public class PlayerController : MonoBehaviour,IDamageable
         // ==========================================
         if (IsDefending)
         {
-            bool isAttackFromFront = (IsFacingRight && info.HitDirection.x < 0) ||
-                                     (!IsFacingRight && info.HitDirection.x > 0);
+            bool hasHorizontalComponent = Mathf.Abs(info.HitDirection.x) > 0.01f;
+
+            bool isAttackFromFront = !hasHorizontalComponent ||
+                                      (IsFacingRight && info.HitDirection.x < 0) ||
+                                      (!IsFacingRight && info.HitDirection.x > 0);
 
             if (isAttackFromFront && !info.IsUnblockable)
             {
@@ -507,6 +510,11 @@ public class PlayerController : MonoBehaviour,IDamageable
         // 기본 플레이어는 아무것도 안 해도 됩니다.
     }
 
+    /// <summary>
+    /// 방향 정보 없이 순수 데미지만 넣는 함수. 방어 불가 처리,
+    /// 치트/디버그 전용
+    /// </summary>
+    /// <param name="incomingDamage"></param>
     public void TakeDamage(float incomingDamage)
     {
         TakeDamage(new DamageInfo { Amount = incomingDamage, IsUnblockable = true });

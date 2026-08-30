@@ -482,7 +482,13 @@ public class ProvidenceAI : EnemyBase
             if (player != null)
             {
                 // 💡 PlayerController에 직접 m_Damage(숫자) 전달
-                player.TakeDamage(m_Damage);
+                player.TakeDamage(new DamageInfo
+                {
+                    Amount = m_Damage,
+                    HitPoint = col.bounds.center,
+                    HitDirection = new Vector2(m_Direction, 0.0f),
+                    Attacker = gameObject
+                });
                 break;
             }
         }
