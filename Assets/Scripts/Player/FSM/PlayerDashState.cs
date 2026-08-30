@@ -33,7 +33,7 @@ public class PlayerDashState : IState
 
     public void Update()
     {
-        float verticalInput = Input.GetAxisRaw("Vertical");
+        float verticalInput = m_Player.Input.Movement.y;
         if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
         {
             m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
