@@ -69,7 +69,9 @@ public class BasicEnemyAI : EnemyBase
         var difficulty = DifficultyManager.Instance;
 
         //m_Damage = difficulty != null ? m_BaseDamage * difficulty.Coefficient : m_BaseDamage;
-         m_Damage= difficulty !=null ? m_GroundData.BaseDamage * difficulty.Coefficient : m_GroundData.BaseDamage;
+         m_Damage = difficulty != null 
+                    ? m_GroundData.BaseDamage * difficulty.Coefficient 
+                    : m_GroundData.BaseDamage;
 
         ResetState();
         ResetPhysics();
@@ -215,6 +217,12 @@ public class BasicEnemyAI : EnemyBase
         {
             m_AttackCooldownTimer -= Time.deltaTime;
         }
+    }
+
+    public override void MakeElite(EliteBuff buff)
+    {
+        base.MakeElite(buff);
+        m_Damage *= buff.DamageMultiplier;
     }
 
     public void SpawnComplete()
