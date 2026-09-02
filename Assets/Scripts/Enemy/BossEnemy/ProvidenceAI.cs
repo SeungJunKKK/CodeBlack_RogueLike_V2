@@ -40,7 +40,7 @@ public class ProvidenceAI : EnemyBase
     private const int k_MaxX1BeforeC1 = 2;
 
     [Header("Phase 3 Variables")]
-    public bool m_IsPhase3 = false;
+    [SerializeField] private bool m_IsPhase3 = false;
 
     [Header("Combat: C1 Purple Circle Setting")]
     [Tooltip("플레이어 위치에 생성될 보라색 원 프리팹")]
@@ -191,14 +191,7 @@ public class ProvidenceAI : EnemyBase
     private void Update()
     {
         if (!m_IsBattleStarted || Player == null || m_CurrentHp <= 0f) return;
-        CheckHPForTransition();
         StateMachine();
-    }
-
-    private void CheckHPForTransition()
-    {
-        if (BossBattleController.Instance != null)
-            BossBattleController.Instance.CheckPhaseTransition(GetHpRatio());
     }
 
     private IEnumerator CoIntroRoutine() { yield return new WaitForSeconds(1.0f); IntroComplete(); }
