@@ -143,7 +143,7 @@ public class Teleporter : MonoBehaviour, IInteractable
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         return m_DebugBossDead || m_IsBossDead;                 // 치트값
 #else
-        return m_IsBossDead;   // TODO: BossDiedEvent 구독으로 실제 상태 반영
+        return m_IsBossDead;  
 #endif
     }
 

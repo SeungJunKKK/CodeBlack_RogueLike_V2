@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using UnityEngine;
 using System.Collections;
 
@@ -41,8 +40,7 @@ public class BossBattleController : MonoBehaviour
     [Header("Battle State & Debug")]
     [SerializeField] private EBossPhase m_CurrentPhase = EBossPhase.None;
     [SerializeField] private bool m_EnableDebugKeys = true;
-    [Header("Phase 3 Variables")]
-    public bool m_IsPhase3 = false;
+
     private bool m_IsBattleStarted = false;
 
     public ProvidenceAI ProvidenceBoss => m_ProvidenceBoss;
@@ -69,6 +67,10 @@ public class BossBattleController : MonoBehaviour
         if (m_ProvidenceBoss != null && m_Player != null)
         {
             m_ProvidenceBoss.OnSpawn();
+
+            m_ProvidenceBoss.OnHealthChanged -= OnBossHealthChanged;
+            m_ProvidenceBoss.OnHealthChanged += OnBossHealthChanged;
+
             StartBattle();
         }
         else
@@ -111,6 +113,19 @@ public class BossBattleController : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (m_ProvidenceBoss != null)
+        {
+            m_ProvidenceBoss.OnHealthChanged -= OnBossHealthChanged;
+        }
+
+        if (Instance == this)
+        {
+            Instance = null;             
+        }
+    }
+
     public void StartBattle()
     {
         if (m_IsBattleStarted) return;
@@ -125,14 +140,6 @@ public class BossBattleController : MonoBehaviour
     {
         m_CurrentPhase = EBossPhase.Phase1;
         m_ProvidenceBoss.EnterPhase1();
-    }
-
-    public void CheckPhaseTransition(float hpPercentage)
-    {
-        if (m_CurrentPhase == EBossPhase.Phase1 && hpPercentage <= 0.66f)
-        {
-            TransitionToPhase2();
-        }
     }
 
     private void TransitionToPhase2()
@@ -234,12 +241,22 @@ public class BossBattleController : MonoBehaviour
 
         Debug.Log("<color=magenta>[BossBattleController] 페이즈 3 진입 - 프로비던스 복귀</color>");
 
-        if (m_ProvidenceBoss != null)
+        m_ProvidenceBoss.ReturnToArenaForPhase3();
+    }
+
+    private void OnBossHealthChanged(float currentHp, float maxHp)
+    {
+        if (maxHp <= 0f)
         {
-            m_ProvidenceBoss.m_IsPhase3 = true;
+            return;
         }
 
-        m_ProvidenceBoss.ReturnToArenaForPhase3();
+        float hpRatio = currentHp / maxHp;
+
+        if (m_CurrentPhase == EBossPhase.Phase1 && hpRatio <= 0.66f)
+        {
+            TransitionToPhase2();
+        }
     }
 
     public void OnBossDead()
