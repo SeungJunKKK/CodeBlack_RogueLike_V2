@@ -29,7 +29,7 @@ public class EnemyBullet : MonoBehaviour
         PlayerController player = collision.GetComponent<PlayerController>() ?? collision.GetComponentInParent<PlayerController>();
         if (player != null)
         {
-            player.TakeDamage(m_Damage);
+            player.TakeDamage(new DamageInfo { Amount = m_Damage, HitPoint = collision.bounds.center, HitDirection = m_Direction, Attacker = null });
             Destroy(gameObject);
         }
         else if (collision.CompareTag("Ground") || collision.CompareTag("OneWayGround")) // 지면에 닿으면 소멸
