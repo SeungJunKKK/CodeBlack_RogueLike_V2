@@ -25,6 +25,7 @@ public class RockGolemAI : EnemyBase
     protected GroundEnemyDataSO m_GroundData;
 
     // --- Components & Internal States ---
+    private SeparationSolver m_separation;
     private BoxCollider2D m_Collider;
     private Animator m_Animator;
 
@@ -49,9 +50,7 @@ public class RockGolemAI : EnemyBase
     private ERockGolemState m_CurrentState = ERockGolemState.None;
     private float m_DesiredVelocityX = 0f;
 
-    private readonly Collider2D[] m_NearbyEnemies = new Collider2D[10];
     private const float k_GroundCheckDistance = 0.1f;
-    private const float k_SeparationThreshold = 0.01f;
 
     private void Awake()
     {
@@ -60,6 +59,8 @@ public class RockGolemAI : EnemyBase
         m_Animator = GetComponent<Animator>();
 
         m_GroundData = m_Data as GroundEnemyDataSO;
+
+        m_separation = new SeparationSolver(transform, m_EnemyLayer);
     }
 
     public override void SetTarget(Transform target)
@@ -384,7 +385,7 @@ public class RockGolemAI : EnemyBase
 
         if (m_CurrentState != ERockGolemState.Attack)
         {
-            separationX = CalculateSeparation();
+            separationX = m_separation.SolveHorizontal(m_GroundData);
         }
 
         float finalTargetVelocityX = m_DesiredVelocityX + separationX;
@@ -393,42 +394,6 @@ public class RockGolemAI : EnemyBase
         float smoothedVelocityX = Mathf.MoveTowards(currentVelocityX, finalTargetVelocityX, m_GroundData.Acceleration * Time.deltaTime);
 
         m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, m_Rigidbody.linearVelocity.y);
-    }
-
-    private float CalculateSeparation()
-    {
-        float separationForceX = 0f;
-        ContactFilter2D filter = new ContactFilter2D();
-        filter.useLayerMask = true;
-        filter.layerMask = m_EnemyLayer;
-        int count = Physics2D.OverlapCircle(transform.position, m_GroundData.SeparationRadius, filter, m_NearbyEnemies);
-
-        for (int i = 0; i < count; i++)
-        {
-            Collider2D enemy = m_NearbyEnemies[i];
-            if (enemy.gameObject == gameObject) continue;
-
-            Vector2 diff = transform.position - enemy.transform.position;
-            float distance = diff.magnitude;
-
-            if (distance < k_SeparationThreshold)
-            {
-                diff = new Vector2(
-                    UnityEngine.Random.Range(-k_SeparationThreshold, k_SeparationThreshold),
-                    UnityEngine.Random.Range(-k_SeparationThreshold, k_SeparationThreshold)
-                );
-                distance = diff.magnitude;
-            }
-
-            float ratio = 1f - (distance / m_GroundData.SeparationRadius);
-            ratio = Mathf.Clamp01(ratio);
-
-            float pushForce = m_GroundData.SeparationForce * (ratio * ratio);
-            Vector2 pushVector = (diff / distance) * pushForce;
-            separationForceX += pushVector.x;
-        }
-
-        return Mathf.Clamp(separationForceX, -m_GroundData.MoveSpeed * 1.5f, m_GroundData.MoveSpeed * 1.5f);
     }
 
     private void Flip()
