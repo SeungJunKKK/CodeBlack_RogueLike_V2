@@ -364,6 +364,47 @@ public class RockGolemAI : EnemyBase
             shockwave.Init(m_Damage, attackDir, gameObject, IsElite);
         }
     }
+
+    //public void SpawnShockwave()
+    //{
+    //    if (!m_IsSpawnFinished || m_CurrentState != ERockGolemState.Attack || m_CurrentHp <= 0f) return;
+
+
+    //    GameObject prefabToFire = (IsElite && m_EliteShockwavePrefab != null) ? m_EliteShockwavePrefab : m_ShockwavePrefab;
+
+    //    if (m_ShockwavePrefab == null)
+    //    {
+    //       // Debug.LogError("[RockGolemAI] 충격파 프리팹이 연결되지 않았습니다.");
+    //        return;
+    //    }
+
+    //    if (PoolManager.Instance == null)
+    //    {
+    //        //Debug.LogError("[RockGolemAI] PoolManager.Instance가 없습니다.");
+    //        return;
+    //    }
+
+    //    Vector2 spawnPos = m_ShockwaveSpawnPos != null ? (Vector2)m_ShockwaveSpawnPos.position : (Vector2)transform.position;
+    //    Vector2 attackDir = m_LockedAttackDirection == 1 ? Vector2.right : Vector2.left;
+
+    //    GameObject shockwaveObj = PoolManager.Instance.Get(m_ShockwavePrefab, spawnPos, Quaternion.identity);
+
+    //    if (shockwaveObj == null)
+    //    {
+    //        Debug.LogError("[RockGolemAI] 충격파 생성에 실패했습니다.");
+    //        return;
+    //    }
+
+    //    if (shockwaveObj.TryGetComponent(out RockShockwave shockwave))
+    //    {
+    //        shockwave.Init(m_Damage, attackDir, gameObject);
+    //    }
+    //    else
+    //    {
+    //        //Debug.LogError("[RockGolemAI] 생성된 충격파에 RockShockwave가 없습니다.");
+    //    }
+    //}
+
     public void EndAttack()
     {
         if (m_CurrentState != ERockGolemState.Attack || m_CurrentHp <= 0f) return;

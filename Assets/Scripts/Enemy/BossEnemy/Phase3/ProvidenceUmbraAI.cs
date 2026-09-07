@@ -220,13 +220,7 @@ public class ProvidenceUmbraAI : MonoBehaviour
 
             if (player != null)
             {
-                player.TakeDamage(new DamageInfo
-                {
-                    Amount = m_Damage,
-                    HitPoint = col.bounds.center,
-                    HitDirection = new Vector2(m_Direction, 0.0f),
-                    Attacker = gameObject
-                });
+                player.TakeDamage(m_Damage);
                 break;
             }
         }

@@ -155,6 +155,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable, IPoolable
     {
         OnDied?.Invoke();
 
+        //int gold = Mathf.Max(1, (int)(m_BaseGold * DifficultyManager.Instance.GetGoldMultiplier()));
+        //float exp = DifficultyManager.Instance.GetScaledStat(m_BaseExp, m_ExpPerLevel);
         if (m_Data.DeathSoundAddress != null)
         {
             PlayAddressableSFX(m_Data.DeathSoundAddress);

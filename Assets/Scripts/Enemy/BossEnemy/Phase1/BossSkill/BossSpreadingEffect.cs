@@ -46,13 +46,7 @@ public class BossSpreadingEffect : MonoBehaviour
         PlayerController player = collision.GetComponent<PlayerController>() ?? collision.GetComponentInParent<PlayerController>();
         if (player != null)
         {
-            player.TakeDamage(new DamageInfo
-            {
-                Amount = m_Damage,
-                HitPoint = collision.bounds.center,
-                HitDirection = new Vector2(m_Direction, 0.0f),
-                Attacker = m_Attacker
-            });
+            player.TakeDamage(m_Damage);
             GetComponent<Collider2D>().enabled = false;
         }
     }

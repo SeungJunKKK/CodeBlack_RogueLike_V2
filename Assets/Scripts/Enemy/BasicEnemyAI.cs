@@ -54,7 +54,7 @@ public class BasicEnemyAI : EnemyBase
         m_Collider = GetComponent<BoxCollider2D>();
         m_Animator = GetComponent<Animator>();
 
-        m_GroundData = m_Data as GroundEnemyDataSO;
+        m_GroundData= m_Data as GroundEnemyDataSO;
     }
 
     public override void SetTarget(Transform target)
@@ -68,9 +68,8 @@ public class BasicEnemyAI : EnemyBase
         m_GroundData ??= m_Data as GroundEnemyDataSO;
         var difficulty = DifficultyManager.Instance;
 
-        m_Damage = difficulty != null
-                   ? m_GroundData.BaseDamage * difficulty.Coefficient
-                   : m_GroundData.BaseDamage;
+        //m_Damage = difficulty != null ? m_BaseDamage * difficulty.Coefficient : m_BaseDamage;
+         m_Damage= difficulty !=null ? m_GroundData.BaseDamage * difficulty.Coefficient : m_GroundData.BaseDamage;
 
         ResetState();
         ResetPhysics();
@@ -127,7 +126,7 @@ public class BasicEnemyAI : EnemyBase
         {
             return;
         }
-
+            
 
         m_CurrentState = newState;
         m_StateTimer = 0f;
@@ -195,10 +194,12 @@ public class BasicEnemyAI : EnemyBase
         m_IsGrounded = Physics2D.Raycast(bottomCenter, Vector2.down, k_GroundCheckDistance, GroundLayer);
 
         Vector2 cliffCheckPos = new Vector2(checkX, m_Collider.bounds.min.y);
+        //m_IsGroundAhead = Physics2D.Raycast(cliffCheckPos, Vector2.down, GroundRayLength, GroundLayer);
         m_IsGroundAhead = Physics2D.Raycast(cliffCheckPos, Vector2.down, m_GroundData.GroundRayLength, GroundLayer);
 
         Vector2 wallCheckPos = new Vector2(checkX, m_Collider.bounds.center.y - (m_Collider.bounds.extents.y * 0.5f));
         Vector2 wallDir = m_Direction == 1 ? Vector2.right : Vector2.left;
+        //m_IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, WallRayLength, GroundLayer);
         m_IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, m_GroundData.WallRayLength, GroundLayer);
 
         if (m_Animator != null)
@@ -216,12 +217,6 @@ public class BasicEnemyAI : EnemyBase
         }
     }
 
-    public override void MakeElite(EliteBuff buff)
-    {
-        base.MakeElite(buff);
-        m_Damage *= buff.DamageMultiplier;
-    }
-
     public void SpawnComplete()
     {
         m_IsSpawnFinished = true;
@@ -231,6 +226,8 @@ public class BasicEnemyAI : EnemyBase
 
     protected virtual bool CanAttack()
     {
+        //return m_DistanceToPlayer <= AttackRange && m_AttackCooldownTimer <= 0f && m_IsGrounded;
+
         return m_DistanceToPlayer <= m_GroundData.AttackRange && m_AttackCooldownTimer <= 0f && m_IsGrounded;
     }
 
@@ -283,6 +280,7 @@ public class BasicEnemyAI : EnemyBase
 
         if (!m_IsGrounded)
         {
+            //m_DesiredVelocityX = m_Direction * MoveSpeed;
             m_DesiredVelocityX = m_Direction * m_GroundData.MoveSpeed;
             return;
         }
@@ -293,6 +291,7 @@ public class BasicEnemyAI : EnemyBase
         }
         else
         {
+            //m_DesiredVelocityX = m_Direction * MoveSpeed;
             m_DesiredVelocityX = m_Direction * m_GroundData.MoveSpeed;
         }
     }
@@ -300,6 +299,12 @@ public class BasicEnemyAI : EnemyBase
     protected virtual void UpdateAttack()
     {
         m_StateTimer += Time.deltaTime;
+
+        //if (m_DistanceToPlayer > AttackRange)
+        //{
+        //    ChangeState(EnemyState.Chase);
+        //    return;
+        //}
     }
 
 
@@ -323,7 +328,7 @@ public class BasicEnemyAI : EnemyBase
             }
         }
     }
-
+            
 
 
     public void FinishAttack()
