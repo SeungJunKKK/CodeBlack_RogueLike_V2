@@ -27,6 +27,7 @@ public class BasicEnemyAI : EnemyBase
     protected bool m_IsFacingRight = true;
 
     // --- Sensor Data ---
+    private GroundSensor m_Sensor;
     protected bool m_IsGrounded = true;
     protected bool m_IsWallAhead = false;
     protected bool m_IsGroundAhead = true;
@@ -46,9 +47,6 @@ public class BasicEnemyAI : EnemyBase
     protected float m_DesiredVelocityX = 0f;
     protected bool m_IsSpawnFinished = false;
 
-    private const float k_GroundCheckDistance = 0.1f;
-
-
     protected virtual void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody2D>();
@@ -58,6 +56,7 @@ public class BasicEnemyAI : EnemyBase
         m_GroundData = m_Data as GroundEnemyDataSO;
 
         m_Separation = new SeparationSolver(transform, m_EnemyLayer);
+        m_Sensor = new GroundSensor(m_Collider, m_GroundLayer);
     }
 
     public override void SetTarget(Transform target)
@@ -191,18 +190,11 @@ public class BasicEnemyAI : EnemyBase
 
     protected virtual void UpdateSensors()
     {
-        float extentsX = m_Collider.bounds.extents.x;
-        float checkX = m_Collider.bounds.center.x + (extentsX * m_Direction);
+        m_Sensor.Tick(m_Direction, m_GroundData);
 
-        Vector2 bottomCenter = new Vector2(m_Collider.bounds.center.x, m_Collider.bounds.min.y);
-        m_IsGrounded = Physics2D.Raycast(bottomCenter, Vector2.down, k_GroundCheckDistance, m_GroundLayer);
-
-        Vector2 cliffCheckPos = new Vector2(checkX, m_Collider.bounds.min.y);
-        m_IsGroundAhead = Physics2D.Raycast(cliffCheckPos, Vector2.down, m_GroundData.GroundRayLength, m_GroundLayer);
-
-        Vector2 wallCheckPos = new Vector2(checkX, m_Collider.bounds.center.y - (m_Collider.bounds.extents.y * 0.5f));
-        Vector2 wallDir = m_Direction == 1 ? Vector2.right : Vector2.left;
-        m_IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, m_GroundData.WallRayLength, m_GroundLayer);
+        m_IsGrounded = m_Sensor.IsGrounded;
+        m_IsGroundAhead = m_Sensor.IsGroundAhead;
+        m_IsWallAhead = m_Sensor.IsWallAhead;
 
         if (m_Animator != null)
         {

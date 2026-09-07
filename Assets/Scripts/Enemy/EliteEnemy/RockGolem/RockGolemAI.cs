@@ -38,6 +38,7 @@ public class RockGolemAI : EnemyBase
     private float m_LastJumpTime = 0f;
 
     // --- Sensor Data ---
+    private GroundSensor m_Sensor;
     private bool m_IsGrounded = true;
     private bool m_IsWallAhead = false;
     private bool m_IsGroundAhead = true;
@@ -50,8 +51,6 @@ public class RockGolemAI : EnemyBase
     private ERockGolemState m_CurrentState = ERockGolemState.None;
     private float m_DesiredVelocityX = 0f;
 
-    private const float k_GroundCheckDistance = 0.1f;
-
     private void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody2D>();
@@ -61,6 +60,7 @@ public class RockGolemAI : EnemyBase
         m_GroundData = m_Data as GroundEnemyDataSO;
 
         m_separation = new SeparationSolver(transform, m_EnemyLayer);
+        m_Sensor = new GroundSensor(m_Collider, m_GroundLayer, 0.1f);
     }
 
     public override void SetTarget(Transform target)
@@ -164,29 +164,11 @@ public class RockGolemAI : EnemyBase
 
     private void UpdateSensors()
     {
-        float extentsX = m_Collider.bounds.extents.x;
-        float checkX = m_Collider.bounds.center.x + (extentsX * m_Direction);
+        m_Sensor.Tick(m_Direction, m_GroundData);
 
-        float safeStartY = m_Collider.bounds.min.y + 0.1f;
-
-        Vector2 bottomCenter = new Vector2(m_Collider.bounds.center.x, safeStartY);
-        m_IsGrounded = Physics2D.Raycast(bottomCenter, Vector2.down, k_GroundCheckDistance + 0.1f, m_GroundLayer);
-
-        Vector2 cliffCheckPos = new Vector2(checkX, safeStartY);
-
-        RaycastHit2D cliffHit = Physics2D.Raycast(cliffCheckPos, Vector2.down, m_GroundData.GroundRayLength + 0.1f, m_GroundLayer);
-        m_IsGroundAhead = (cliffHit.collider != null);
-
-        Debug.DrawRay(cliffCheckPos, Vector2.down * (m_GroundData.GroundRayLength + 0.1f), m_IsGroundAhead ? Color.green : Color.red);
-
-        if (!m_IsGroundAhead)
-        {
-            //Debug.LogWarning("[RockGolemAI] 앞쪽 바닥을 인식하지 못했습니다! (절벽으로 판정되어 멈춤)");
-        }
-
-        Vector2 wallCheckPos = new Vector2(checkX, m_Collider.bounds.center.y - (m_Collider.bounds.extents.y * 0.5f));
-        Vector2 wallDir = m_Direction == 1 ? Vector2.right : Vector2.left;
-        m_IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, m_GroundData.WallRayLength, m_GroundLayer);
+        m_IsGrounded = m_Sensor.IsGrounded;
+        m_IsGroundAhead = m_Sensor.IsGroundAhead;
+        m_IsWallAhead = m_Sensor.IsWallAhead;
 
         if (m_Animator != null)
         {
