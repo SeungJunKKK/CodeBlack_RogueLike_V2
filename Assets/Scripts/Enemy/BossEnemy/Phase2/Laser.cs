@@ -90,13 +90,7 @@ public class Laser : MonoBehaviour
 
                         if (player != null)
                         {
-                            player.TakeDamage(new DamageInfo
-                            {
-                                Amount = m_BeamDamage,
-                                HitPoint = m_HitBuffer[i].bounds.center,
-                                HitDirection = Vector2.down,
-                                Attacker = null
-                            });
+                            player.TakeDamage(m_BeamDamage);
                             break;
                         }
                     }

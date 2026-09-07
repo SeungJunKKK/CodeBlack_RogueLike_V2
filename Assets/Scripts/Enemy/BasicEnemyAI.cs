@@ -13,21 +13,17 @@ public class BasicEnemyAI : EnemyBase
 {
     [Header("Target Setting")]
     public Transform Player;
-
-    [SerializeField] private LayerMask m_GroundLayer;
-    [SerializeField] private LayerMask m_EnemyLayer;
+    public LayerMask GroundLayer;
+    public LayerMask EnemyLayer;
 
     protected float m_Damage;
     protected GroundEnemyDataSO m_GroundData;
-
-    private SeparationSolver m_Separation;
 
     protected BoxCollider2D m_Collider;
     protected Animator m_Animator;
     protected bool m_IsFacingRight = true;
 
     // --- Sensor Data ---
-    private GroundSensor m_Sensor;
     protected bool m_IsGrounded = true;
     protected bool m_IsWallAhead = false;
     protected bool m_IsGroundAhead = true;
@@ -47,16 +43,18 @@ public class BasicEnemyAI : EnemyBase
     protected float m_DesiredVelocityX = 0f;
     protected bool m_IsSpawnFinished = false;
 
+    private const float k_GroundCheckDistance = 0.1f;
+    private readonly Collider2D[] m_NearbyEnemies = new Collider2D[10];
+    private const float k_SeparationThreshold = 0.01f;
+
+
     protected virtual void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody2D>();
         m_Collider = GetComponent<BoxCollider2D>();
         m_Animator = GetComponent<Animator>();
 
-        m_GroundData = m_Data as GroundEnemyDataSO;
-
-        m_Separation = new SeparationSolver(transform, m_EnemyLayer);
-        m_Sensor = new GroundSensor(m_Collider, m_GroundLayer);
+        m_GroundData= m_Data as GroundEnemyDataSO;
     }
 
     public override void SetTarget(Transform target)
@@ -70,9 +68,8 @@ public class BasicEnemyAI : EnemyBase
         m_GroundData ??= m_Data as GroundEnemyDataSO;
         var difficulty = DifficultyManager.Instance;
 
-        m_Damage = difficulty != null
-                   ? m_GroundData.BaseDamage * difficulty.Coefficient
-                   : m_GroundData.BaseDamage;
+        //m_Damage = difficulty != null ? m_BaseDamage * difficulty.Coefficient : m_BaseDamage;
+         m_Damage= difficulty !=null ? m_GroundData.BaseDamage * difficulty.Coefficient : m_GroundData.BaseDamage;
 
         ResetState();
         ResetPhysics();
@@ -129,7 +126,7 @@ public class BasicEnemyAI : EnemyBase
         {
             return;
         }
-
+            
 
         m_CurrentState = newState;
         m_StateTimer = 0f;
@@ -190,11 +187,20 @@ public class BasicEnemyAI : EnemyBase
 
     protected virtual void UpdateSensors()
     {
-        m_Sensor.Tick(m_Direction, m_GroundData);
+        float extentsX = m_Collider.bounds.extents.x;
+        float checkX = m_Collider.bounds.center.x + (extentsX * m_Direction);
 
-        m_IsGrounded = m_Sensor.IsGrounded;
-        m_IsGroundAhead = m_Sensor.IsGroundAhead;
-        m_IsWallAhead = m_Sensor.IsWallAhead;
+        Vector2 bottomCenter = new Vector2(m_Collider.bounds.center.x, m_Collider.bounds.min.y);
+        m_IsGrounded = Physics2D.Raycast(bottomCenter, Vector2.down, k_GroundCheckDistance, GroundLayer);
+
+        Vector2 cliffCheckPos = new Vector2(checkX, m_Collider.bounds.min.y);
+        //m_IsGroundAhead = Physics2D.Raycast(cliffCheckPos, Vector2.down, GroundRayLength, GroundLayer);
+        m_IsGroundAhead = Physics2D.Raycast(cliffCheckPos, Vector2.down, m_GroundData.GroundRayLength, GroundLayer);
+
+        Vector2 wallCheckPos = new Vector2(checkX, m_Collider.bounds.center.y - (m_Collider.bounds.extents.y * 0.5f));
+        Vector2 wallDir = m_Direction == 1 ? Vector2.right : Vector2.left;
+        //m_IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, WallRayLength, GroundLayer);
+        m_IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, m_GroundData.WallRayLength, GroundLayer);
 
         if (m_Animator != null)
         {
@@ -211,12 +217,6 @@ public class BasicEnemyAI : EnemyBase
         }
     }
 
-    public override void MakeElite(EliteBuff buff)
-    {
-        base.MakeElite(buff);
-        m_Damage *= buff.DamageMultiplier;
-    }
-
     public void SpawnComplete()
     {
         m_IsSpawnFinished = true;
@@ -226,6 +226,8 @@ public class BasicEnemyAI : EnemyBase
 
     protected virtual bool CanAttack()
     {
+        //return m_DistanceToPlayer <= AttackRange && m_AttackCooldownTimer <= 0f && m_IsGrounded;
+
         return m_DistanceToPlayer <= m_GroundData.AttackRange && m_AttackCooldownTimer <= 0f && m_IsGrounded;
     }
 
@@ -278,6 +280,7 @@ public class BasicEnemyAI : EnemyBase
 
         if (!m_IsGrounded)
         {
+            //m_DesiredVelocityX = m_Direction * MoveSpeed;
             m_DesiredVelocityX = m_Direction * m_GroundData.MoveSpeed;
             return;
         }
@@ -288,6 +291,7 @@ public class BasicEnemyAI : EnemyBase
         }
         else
         {
+            //m_DesiredVelocityX = m_Direction * MoveSpeed;
             m_DesiredVelocityX = m_Direction * m_GroundData.MoveSpeed;
         }
     }
@@ -295,6 +299,12 @@ public class BasicEnemyAI : EnemyBase
     protected virtual void UpdateAttack()
     {
         m_StateTimer += Time.deltaTime;
+
+        //if (m_DistanceToPlayer > AttackRange)
+        //{
+        //    ChangeState(EnemyState.Chase);
+        //    return;
+        //}
     }
 
 
@@ -318,7 +328,7 @@ public class BasicEnemyAI : EnemyBase
             }
         }
     }
-
+            
 
 
     public void FinishAttack()
@@ -345,7 +355,7 @@ public class BasicEnemyAI : EnemyBase
     /// </summary>
     protected virtual void ApplyMovement()
     {
-        float separationX = m_Separation.SolveHorizontal(m_GroundData);
+        float separationX = CalculateSeparation();
         float finalTargetVelocityX = m_DesiredVelocityX + separationX;
 
         float currentVelocityX = m_Rigidbody.linearVelocity.x;
@@ -353,6 +363,42 @@ public class BasicEnemyAI : EnemyBase
 
         float clampedFallY = Mathf.Max(m_Rigidbody.linearVelocity.y, -20f);
         m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, clampedFallY);
+    }
+
+    protected virtual float CalculateSeparation()
+    {
+        float separationForceX = 0f;
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.useLayerMask = true;
+        filter.layerMask = EnemyLayer;
+        int count = Physics2D.OverlapCircle(transform.position, m_GroundData.SeparationRadius, filter, m_NearbyEnemies);
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D enemy = m_NearbyEnemies[i];
+            if (enemy.gameObject == gameObject) continue;
+
+            Vector2 diff = transform.position - enemy.transform.position;
+            float distance = diff.magnitude;
+
+            if (distance < k_SeparationThreshold)
+            {
+                diff = new Vector2(
+                    UnityEngine.Random.Range(-k_SeparationThreshold, k_SeparationThreshold),
+                    UnityEngine.Random.Range(-k_SeparationThreshold, k_SeparationThreshold)
+                );
+                distance = diff.magnitude;
+            }
+
+            float ratio = 1f - (distance / m_GroundData.SeparationRadius);
+            ratio = Mathf.Clamp01(ratio);
+
+            float pushForce = m_GroundData.SeparationForce * (ratio * ratio);
+            Vector2 pushVector = (diff / distance) * pushForce;
+            separationForceX += pushVector.x;
+        }
+
+        return Mathf.Clamp(separationForceX, -m_GroundData.MoveSpeed * 1.5f, m_GroundData.MoveSpeed * 1.5f);
     }
 
     protected virtual void Flip()

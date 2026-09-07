@@ -18,7 +18,7 @@ public class PlayerJumpState : IState
     {
         m_Player.Rb.linearVelocity = new Vector2(m_Player.MovementInput.x * m_Player.Stats.MoveSpeed.Value, m_Player.Rb.linearVelocity.y);
 
-        float verticalInput = m_Player.Input.Movement.y;
+        float verticalInput = Input.GetAxisRaw("Vertical");
         if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
         {
             m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
@@ -49,23 +49,30 @@ public class PlayerJumpState : IState
             return;
         }
 
-        // Z 스킬
-        if (m_Player.Input.IsPrimaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
+        // Z 스킬 (평타)
+        if (Input.GetKeyDown(KeyCode.Z) && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
         {
             IState state = m_Player.GetPrimaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
-        // X 스킬
-        if (m_Player.Input.IsSecondaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
-        {
-            IState state = m_Player.GetSecondaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
+            if (state != null)
+            { 
+             m_Player.ChangeState(state);
+            }
             return;
         }
 
-        // C 스킬 
-        if (m_Player.Input.IsUtilitySkillPressed
+        // X 스킬 (강공격)
+        if (Input.GetKeyDown(KeyCode.X) && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
+        {
+            IState state = m_Player.GetSecondaryAttackState();
+            if (state != null)
+            {
+                m_Player.ChangeState(state);
+            }
+            return;
+        }
+
+        // C 스킬 (유틸기)
+        if ((Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.C))
              && m_Player.CooldownManager.IsSkillReady(SkillType.Utility_C))
         {
             IState state = m_Player.GetUtilitySkillState();
@@ -76,11 +83,15 @@ public class PlayerJumpState : IState
             return;
         }
 
-        // V 스킬 
-        if (m_Player.Input.IsUltimateSkillPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
+
+        // V 스킬 (궁극기)
+        if (Input.GetKeyDown(KeyCode.V) && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
         {
             IState state = m_Player.GetUltimateSkillState();
-            if (state != null) m_Player.ChangeState(state);
+            if (state != null)
+            {
+            m_Player.ChangeState(state);
+            } 
             return;
         }
     }

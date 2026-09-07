@@ -99,7 +99,7 @@ public class BlueWurmProjectile : MonoBehaviour
                 continue;
             }
 
-            player.TakeDamage(new DamageInfo { Amount = m_Damage, HitPoint = hitCollider.bounds.center, HitDirection = m_Direction, Attacker = null });
+            player.TakeDamage(m_Damage);
 
             Destroy(gameObject);
             return;

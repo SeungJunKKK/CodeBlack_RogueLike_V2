@@ -81,13 +81,7 @@ public class PurpleCircleEffect : MonoBehaviour
             if (player != null)
             {
                 Debug.Log("강제 스캔으로 타격 성공!");
-                player.TakeDamage(new DamageInfo
-                {
-                    Amount = m_Damage,
-                    HitDirection = ((Vector2)hits[i].bounds.center - (Vector2)transform.position).normalized,
-                    HitPoint = hits[i].bounds.center,
-                    Attacker = m_Attacker
-                });
+                player.TakeDamage(m_Damage);
                 break; // 한 번만 데미지를 주도록 반복문 탈출
             }
         }

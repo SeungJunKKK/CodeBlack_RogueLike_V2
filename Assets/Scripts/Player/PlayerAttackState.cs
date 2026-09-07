@@ -33,7 +33,7 @@ public abstract class PlayerAttackState : IState
 
     public virtual void Update()
     {
-        if (m_Player.Input.IsDashCancelPressed && m_CanCancel)
+        if (Input.GetKeyDown(KeyCode.C) && m_CanCancel)
         {
             m_Player.ChangeState(new PlayerDashState(m_Player));
             return;

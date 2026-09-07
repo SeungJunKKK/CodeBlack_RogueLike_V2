@@ -12,7 +12,53 @@ public enum EFlyingEnemyState
 [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
 public class FlyingEnemyAI : EnemyBase
 {
+    // --- Configurable Settings ---
+    //[Header("Stats Setting")]
+    //[SerializeField] private float m_BaseDamage = 12f;
 
+    //[Header("Movement Setting")]
+    //[SerializeField] private float m_MoveSpeed = 3f; // 이동속도
+    //[SerializeField] private float m_Acceleration = 5f; // 가속도
+    //[SerializeField] private float m_DashRange = 6f; // 감지범위
+    //[SerializeField] private float m_DashSpeed = 8f; // 대쉬 이동속도
+    //[SerializeField] private float m_DashAcceleration = 15f; // 대쉬 가속도
+
+    //[Header("Combat Setting")]
+    //[SerializeField] private float m_AttackRange = 1.5f;
+    //[SerializeField] private float m_AttackCooldown = 2f;
+    //[SerializeField] private float m_AttackWindup = 0.5f;
+
+    //[Header("Separation Setting")]
+    //[SerializeField] private float m_SeparationRadius = 1f;
+    //[SerializeField] private float m_SeparationStrength = 2f;
+    //[SerializeField] private LayerMask m_EnemyLayer;
+
+    //// --- Components & State ---
+    //private BoxCollider2D m_Collider;
+    //private Animator m_Animator;
+
+    //[Header("Effect Setting")]
+    //[SerializeField] private Animator m_EffectAnimator;
+
+    //private Transform m_Target;
+
+    //private bool m_IsFacingRight = true;
+    //private bool m_IsSpawnFinished = false;
+
+    //private float m_Damage;
+    //private readonly Collider2D[] m_NearbyEnemies = new Collider2D[10];
+    //private const float k_SeparationThreshold = 0.01f;
+
+    //// --- Target Info (2D) ---
+    //private float m_DistanceToTarget;
+    //private Vector2 m_DirectionToTarget;
+
+    //// --- Timers & Velocity ---
+    //private float m_AttackCooldownTimer = 0f;
+    //private float m_StateTimer = 0f;
+    //private EFlyingEnemyState m_CurrentState = EFlyingEnemyState.None;
+    //private Vector2 m_DesiredVelocity = Vector2.zero;
+   
     [Header("Layer Setting")]
     [SerializeField] private LayerMask m_EnemyLayer;
 

@@ -25,7 +25,6 @@ public class RockGolemAI : EnemyBase
     protected GroundEnemyDataSO m_GroundData;
 
     // --- Components & Internal States ---
-    private SeparationSolver m_separation;
     private BoxCollider2D m_Collider;
     private Animator m_Animator;
 
@@ -38,7 +37,6 @@ public class RockGolemAI : EnemyBase
     private float m_LastJumpTime = 0f;
 
     // --- Sensor Data ---
-    private GroundSensor m_Sensor;
     private bool m_IsGrounded = true;
     private bool m_IsWallAhead = false;
     private bool m_IsGroundAhead = true;
@@ -51,6 +49,10 @@ public class RockGolemAI : EnemyBase
     private ERockGolemState m_CurrentState = ERockGolemState.None;
     private float m_DesiredVelocityX = 0f;
 
+    private readonly Collider2D[] m_NearbyEnemies = new Collider2D[10];
+    private const float k_GroundCheckDistance = 0.1f;
+    private const float k_SeparationThreshold = 0.01f;
+
     private void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody2D>();
@@ -58,9 +60,6 @@ public class RockGolemAI : EnemyBase
         m_Animator = GetComponent<Animator>();
 
         m_GroundData = m_Data as GroundEnemyDataSO;
-
-        m_separation = new SeparationSolver(transform, m_EnemyLayer);
-        m_Sensor = new GroundSensor(m_Collider, m_GroundLayer, 0.1f);
     }
 
     public override void SetTarget(Transform target)
@@ -164,11 +163,29 @@ public class RockGolemAI : EnemyBase
 
     private void UpdateSensors()
     {
-        m_Sensor.Tick(m_Direction, m_GroundData);
+        float extentsX = m_Collider.bounds.extents.x;
+        float checkX = m_Collider.bounds.center.x + (extentsX * m_Direction);
 
-        m_IsGrounded = m_Sensor.IsGrounded;
-        m_IsGroundAhead = m_Sensor.IsGroundAhead;
-        m_IsWallAhead = m_Sensor.IsWallAhead;
+        float safeStartY = m_Collider.bounds.min.y + 0.1f;
+
+        Vector2 bottomCenter = new Vector2(m_Collider.bounds.center.x, safeStartY);
+        m_IsGrounded = Physics2D.Raycast(bottomCenter, Vector2.down, k_GroundCheckDistance + 0.1f, m_GroundLayer);
+
+        Vector2 cliffCheckPos = new Vector2(checkX, safeStartY);
+
+        RaycastHit2D cliffHit = Physics2D.Raycast(cliffCheckPos, Vector2.down, m_GroundData.GroundRayLength + 0.1f, m_GroundLayer);
+        m_IsGroundAhead = (cliffHit.collider != null);
+
+        Debug.DrawRay(cliffCheckPos, Vector2.down * (m_GroundData.GroundRayLength + 0.1f), m_IsGroundAhead ? Color.green : Color.red);
+
+        if (!m_IsGroundAhead)
+        {
+            //Debug.LogWarning("[RockGolemAI] 앞쪽 바닥을 인식하지 못했습니다! (절벽으로 판정되어 멈춤)");
+        }
+
+        Vector2 wallCheckPos = new Vector2(checkX, m_Collider.bounds.center.y - (m_Collider.bounds.extents.y * 0.5f));
+        Vector2 wallDir = m_Direction == 1 ? Vector2.right : Vector2.left;
+        m_IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, m_GroundData.WallRayLength, m_GroundLayer);
 
         if (m_Animator != null)
         {
@@ -347,6 +364,47 @@ public class RockGolemAI : EnemyBase
             shockwave.Init(m_Damage, attackDir, gameObject, IsElite);
         }
     }
+
+    //public void SpawnShockwave()
+    //{
+    //    if (!m_IsSpawnFinished || m_CurrentState != ERockGolemState.Attack || m_CurrentHp <= 0f) return;
+
+
+    //    GameObject prefabToFire = (IsElite && m_EliteShockwavePrefab != null) ? m_EliteShockwavePrefab : m_ShockwavePrefab;
+
+    //    if (m_ShockwavePrefab == null)
+    //    {
+    //       // Debug.LogError("[RockGolemAI] 충격파 프리팹이 연결되지 않았습니다.");
+    //        return;
+    //    }
+
+    //    if (PoolManager.Instance == null)
+    //    {
+    //        //Debug.LogError("[RockGolemAI] PoolManager.Instance가 없습니다.");
+    //        return;
+    //    }
+
+    //    Vector2 spawnPos = m_ShockwaveSpawnPos != null ? (Vector2)m_ShockwaveSpawnPos.position : (Vector2)transform.position;
+    //    Vector2 attackDir = m_LockedAttackDirection == 1 ? Vector2.right : Vector2.left;
+
+    //    GameObject shockwaveObj = PoolManager.Instance.Get(m_ShockwavePrefab, spawnPos, Quaternion.identity);
+
+    //    if (shockwaveObj == null)
+    //    {
+    //        Debug.LogError("[RockGolemAI] 충격파 생성에 실패했습니다.");
+    //        return;
+    //    }
+
+    //    if (shockwaveObj.TryGetComponent(out RockShockwave shockwave))
+    //    {
+    //        shockwave.Init(m_Damage, attackDir, gameObject);
+    //    }
+    //    else
+    //    {
+    //        //Debug.LogError("[RockGolemAI] 생성된 충격파에 RockShockwave가 없습니다.");
+    //    }
+    //}
+
     public void EndAttack()
     {
         if (m_CurrentState != ERockGolemState.Attack || m_CurrentHp <= 0f) return;
@@ -367,7 +425,7 @@ public class RockGolemAI : EnemyBase
 
         if (m_CurrentState != ERockGolemState.Attack)
         {
-            separationX = m_separation.SolveHorizontal(m_GroundData);
+            separationX = CalculateSeparation();
         }
 
         float finalTargetVelocityX = m_DesiredVelocityX + separationX;
@@ -376,6 +434,42 @@ public class RockGolemAI : EnemyBase
         float smoothedVelocityX = Mathf.MoveTowards(currentVelocityX, finalTargetVelocityX, m_GroundData.Acceleration * Time.deltaTime);
 
         m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, m_Rigidbody.linearVelocity.y);
+    }
+
+    private float CalculateSeparation()
+    {
+        float separationForceX = 0f;
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.useLayerMask = true;
+        filter.layerMask = m_EnemyLayer;
+        int count = Physics2D.OverlapCircle(transform.position, m_GroundData.SeparationRadius, filter, m_NearbyEnemies);
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D enemy = m_NearbyEnemies[i];
+            if (enemy.gameObject == gameObject) continue;
+
+            Vector2 diff = transform.position - enemy.transform.position;
+            float distance = diff.magnitude;
+
+            if (distance < k_SeparationThreshold)
+            {
+                diff = new Vector2(
+                    UnityEngine.Random.Range(-k_SeparationThreshold, k_SeparationThreshold),
+                    UnityEngine.Random.Range(-k_SeparationThreshold, k_SeparationThreshold)
+                );
+                distance = diff.magnitude;
+            }
+
+            float ratio = 1f - (distance / m_GroundData.SeparationRadius);
+            ratio = Mathf.Clamp01(ratio);
+
+            float pushForce = m_GroundData.SeparationForce * (ratio * ratio);
+            Vector2 pushVector = (diff / distance) * pushForce;
+            separationForceX += pushVector.x;
+        }
+
+        return Mathf.Clamp(separationForceX, -m_GroundData.MoveSpeed * 1.5f, m_GroundData.MoveSpeed * 1.5f);
     }
 
     private void Flip()

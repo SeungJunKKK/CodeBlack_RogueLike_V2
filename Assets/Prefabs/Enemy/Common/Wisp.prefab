@@ -211,10 +211,10 @@ MonoBehaviour:
   m_MaxHearingDistance: 30
   m_HpBar: {fileID: 0}
   Player: {fileID: 0}
-  m_GroundLayer:
+  GroundLayer:
     serializedVersion: 2
     m_Bits: 16392
-  m_EnemyLayer:
+  EnemyLayer:
     serializedVersion: 2
     m_Bits: 512
 --- !u!114 &7848414427179752317

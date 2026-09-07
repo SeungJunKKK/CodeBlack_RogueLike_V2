@@ -27,13 +27,7 @@ public class LaserCollision : MonoBehaviour
             if (m_DamageTimer >= m_DamageInterval)
             {
                 m_DamageTimer = 0f;
-                m_TargetPlayer.TakeDamage(new DamageInfo
-                {
-                    Amount = m_BeamDamage,
-                    HitPoint = m_TargetPlayer.transform.position,
-                    HitDirection = transform.up,
-                    Attacker = null,
-                });
+                m_TargetPlayer.TakeDamage(m_BeamDamage);
 
                 OnDamageTick?.Invoke();
             }
