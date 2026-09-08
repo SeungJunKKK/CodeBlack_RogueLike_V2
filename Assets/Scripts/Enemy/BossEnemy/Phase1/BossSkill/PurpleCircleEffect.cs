@@ -2,16 +2,34 @@ using UnityEngine;
 using System.Collections;
 
 [RequireComponent(typeof(Animator), typeof(Collider2D))]
-public class PurpleCircleEffect : MonoBehaviour
+public class PurpleCircleEffect : MonoBehaviour, IPoolable
 {
     private Animator m_Animator;
     private Collider2D m_Collider;
     private float m_RotationDirection = 1f;
     private bool m_IsSpinning = false;
     [SerializeField] private float m_SpinDuration = 2.0f; // 2프레임째에 고정되어 회전하는 지속 시간
+    [SerializeField] private float m_FailsafeLifeTime = 6f;
+    private float m_LifeTimer;
 
     private float m_Damage;
     private GameObject m_Attacker;
+
+    public void OnSpawn()
+    {
+        m_Collider.enabled = false;          
+        m_Animator.speed = 1f;             
+        m_IsSpinning = false;                
+        transform.rotation = Quaternion.identity;   
+        m_Animator.Rebind();              
+        m_Animator.Update(0f);
+        m_LifeTimer = 0f;
+    }
+
+    public void OnDespawn()
+    {
+        StopAllCoroutines();
+    }
 
     private void Awake()
     {
@@ -51,8 +69,20 @@ public class PurpleCircleEffect : MonoBehaviour
         }
     }
 
+    private IEnumerator CoReturnAfter(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        ReturnToPool();
+    }
+
     private void Update()
     {
+        m_LifeTimer += Time.deltaTime; 
+        if (m_LifeTimer >= m_FailsafeLifeTime)
+        {
+            ReturnToPool();
+            return;
+        }
         if (m_IsSpinning)
         {
             // 2번째 프레임 고정 상태에서 지정된 방향(1 or -1)으로 회전
@@ -93,6 +123,18 @@ public class PurpleCircleEffect : MonoBehaviour
         }
 
         // 판정 프레임 유지 후 오브젝트 파괴
-        Destroy(gameObject, 0.2f);
+        StartCoroutine(CoReturnAfter(0.2f));
+    }
+
+    private void ReturnToPool()
+    {
+        if (TryGetComponent(out PooledObject pooledObj))
+        {
+            pooledObj.Return();
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 }

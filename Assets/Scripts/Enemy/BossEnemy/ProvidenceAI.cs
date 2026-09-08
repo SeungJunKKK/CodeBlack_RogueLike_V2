@@ -409,7 +409,7 @@ public class ProvidenceAI : EnemyBase
 
                 for (int i = 0; i < 2; i++)
                 {
-                    GameObject circle = Instantiate(m_PurpleCirclePrefab, targetPos, Quaternion.identity);
+                    GameObject circle = PoolManager.Instance.Get(m_PurpleCirclePrefab, targetPos, Quaternion.identity);
                     if (circle.TryGetComponent(out PurpleCircleEffect effect))
                     {
                         float direction = (i == 0) ? 1f : -1f;
