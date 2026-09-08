@@ -5,7 +5,8 @@ using UnityEngine;
 /// </summary>
 public class GroundSensor
 {
-    private const float k_GroundCheckDistance = 0.1f; // 바닥 감지 거리
+    private const float k_GroundCheckDistance = 0.1f;   // 바닥 감지 거리
+    private const float k_ClearanceMargin = 0.9f;      // 정점의 90% 지점을 검사
 
     private readonly Collider2D m_Collider;
     private readonly LayerMask m_GroundLayer;
@@ -14,6 +15,7 @@ public class GroundSensor
     public bool IsGrounded { get; private set; }
     public bool IsGroundAhead { get; private set; }
     public bool IsWallAhead { get; private set; }
+    public bool IsWallTooHigh { get; private set; }
 
     public GroundSensor(Collider2D collider, LayerMask groundLayer, float skin = 0f)
     {
@@ -22,7 +24,7 @@ public class GroundSensor
         m_Skin = skin;
     }
 
-    public void Tick(int direction, GroundEnemyDataSO data)
+    public void Tick(int direction, GroundEnemyDataSO data, float maxJumpHeight)
     {
         float extentX = m_Collider.bounds.extents.x;
         float checkX = m_Collider.bounds.center.x + (extentX * direction);
@@ -36,5 +38,15 @@ public class GroundSensor
         Vector2 wallCheckPos = new Vector2(checkX, m_Collider.bounds.center.y - (m_Collider.bounds.extents.y * 0.5f));
         Vector2 wallDir = direction == 1 ? Vector2.right : Vector2.left;
         IsWallAhead = Physics2D.Raycast(wallCheckPos, wallDir, data.WallRayLength, m_GroundLayer);
+
+        if (IsWallAhead)
+        {
+            float probeY = m_Collider.bounds.min.y + maxJumpHeight * k_ClearanceMargin;
+            IsWallTooHigh = Physics2D.Raycast(new Vector2(checkX, probeY), wallDir, data.WallRayLength, m_GroundLayer);
+        }
+        else
+        {
+            IsWallTooHigh = false;
+        }
     }
 }
