@@ -19,6 +19,7 @@ public class ProvidenceUmbraAI : MonoBehaviour
     [SerializeField] private Vector2 m_SlashHitboxSize = new Vector2(2f, 2f);
     [SerializeField] private LayerMask m_TargetLayer;
     [SerializeField] private float m_Damage = 15f;
+    private float m_BaseDamage;
 
     [Header("Environment")]
     [Tooltip("본체와 동일한 Ground 레이어를 지정해주세요.")]
@@ -43,6 +44,8 @@ public class ProvidenceUmbraAI : MonoBehaviour
             m_SpriteRenderer.color = Color.black;
         }
 
+        m_BaseDamage = m_Damage;
+
         // 평소에는 꺼두기
         gameObject.SetActive(false);
     }
@@ -58,7 +61,7 @@ public class ProvidenceUmbraAI : MonoBehaviour
         }
 
         m_Player = player;
-        m_Damage *= damageMultiplier;
+        m_Damage = m_BaseDamage * damageMultiplier;
         m_IsActive = true;
         gameObject.SetActive(true);
 
