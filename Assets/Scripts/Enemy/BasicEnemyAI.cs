@@ -31,6 +31,7 @@ public class BasicEnemyAI : EnemyBase
     protected bool m_IsGrounded = true;
     protected bool m_IsWallAhead = false;
     protected bool m_IsGroundAhead = true;
+    protected bool m_IsWallTooHigh = false;
 
     // --- Target Info ---
     protected float m_DistanceToPlayer;
@@ -190,17 +191,24 @@ public class BasicEnemyAI : EnemyBase
 
     protected virtual void UpdateSensors()
     {
-        m_Sensor.Tick(m_Direction, m_GroundData);
+        m_Sensor.Tick(m_Direction, m_GroundData, GetMaxJumpHeight());
 
         m_IsGrounded = m_Sensor.IsGrounded;
         m_IsGroundAhead = m_Sensor.IsGroundAhead;
         m_IsWallAhead = m_Sensor.IsWallAhead;
+        m_IsWallTooHigh = m_Sensor.IsWallTooHigh;
 
         if (m_Animator != null)
         {
             m_Animator.SetFloat("Speed", Mathf.Abs(m_Rigidbody.linearVelocity.x));
             m_Animator.SetBool("IsGrounded", m_IsGrounded);
         }
+    }
+
+    private float GetMaxJumpHeight()
+    {
+        float v = m_GroundData.JumpForce / m_Rigidbody.mass;
+        return (v * v) / (2f * Mathf.Abs(Physics2D.gravity.y) * m_Rigidbody.gravityScale);
     }
 
     protected virtual void UpdateCombat()
@@ -282,7 +290,11 @@ public class BasicEnemyAI : EnemyBase
             return;
         }
 
-        if (m_IsWallAhead || !m_IsGroundAhead)
+        if (m_IsWallAhead && m_IsWallTooHigh)
+        {
+            m_DesiredVelocityX = 0f;
+        }
+        else if (m_IsWallAhead || !m_IsGroundAhead)
         {
             JumpIfNeeded();
         }

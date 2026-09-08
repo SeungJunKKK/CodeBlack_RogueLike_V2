@@ -42,6 +42,7 @@ public class RockGolemAI : EnemyBase
     private bool m_IsGrounded = true;
     private bool m_IsWallAhead = false;
     private bool m_IsGroundAhead = true;
+    private bool m_IsWallTooHigh = false;
 
     // --- Target Info ---
     private int m_Direction;
@@ -164,17 +165,24 @@ public class RockGolemAI : EnemyBase
 
     private void UpdateSensors()
     {
-        m_Sensor.Tick(m_Direction, m_GroundData);
+        m_Sensor.Tick(m_Direction, m_GroundData, GetMaxJumpHeight());
 
         m_IsGrounded = m_Sensor.IsGrounded;
         m_IsGroundAhead = m_Sensor.IsGroundAhead;
         m_IsWallAhead = m_Sensor.IsWallAhead;
+        m_IsWallTooHigh = m_Sensor.IsWallTooHigh;
 
         if (m_Animator != null)
         {
             m_Animator.SetFloat("Speed", Mathf.Abs(m_Rigidbody.linearVelocity.x));
             m_Animator.SetBool("IsGrounded", m_IsGrounded);
         }
+    }
+
+    private float GetMaxJumpHeight()
+    {
+        float v = m_GroundData.JumpForce / m_Rigidbody.mass;
+        return (v * v) / (2f * Mathf.Abs(Physics2D.gravity.y) * m_Rigidbody.gravityScale);
     }
 
     private void UpdateCombat()
@@ -271,6 +279,11 @@ public class RockGolemAI : EnemyBase
 
         if (m_IsWallAhead && m_IsGroundAhead)
         {
+            if (m_IsWallTooHigh)
+            {
+                ChangeState(ERockGolemState.Idle);
+                return;                             
+            }
             JumpIfNeeded();
         }
 
@@ -308,7 +321,7 @@ public class RockGolemAI : EnemyBase
             ChangeState(ERockGolemState.Attack);
             return;
         }
-        if (m_IsGroundAhead)
+        if (m_IsGroundAhead && !m_IsWallTooHigh)
         {
             ChangeState(ERockGolemState.Chase);
         }
