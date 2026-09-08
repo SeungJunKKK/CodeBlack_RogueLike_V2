@@ -139,7 +139,7 @@ public class SanctuaryGuardAI : EnemyBase
         foreach (float offsetAngle in angleOffsets)
         {
             Vector2 spreadDir = Quaternion.Euler(0, 0, offsetAngle) * baseDir;
-            GameObject bulletObj = Instantiate(m_BulletPrefab, spawnPos, Quaternion.identity);
+            GameObject bulletObj = PoolManager.Instance.Get(m_BulletPrefab, spawnPos, Quaternion.identity);
 
             if (bulletObj.TryGetComponent(out EnemyBullet bullet))
             {
@@ -153,7 +153,7 @@ public class SanctuaryGuardAI : EnemyBase
         if (m_BulletPrefab == null || m_Player == null) return;
 
         Vector3 spawnPos = m_FirePoint != null ? m_FirePoint.position : transform.position;
-        GameObject bulletObj = Instantiate(m_BulletPrefab, spawnPos, Quaternion.identity);
+        GameObject bulletObj = PoolManager.Instance.Get(m_BulletPrefab, spawnPos, Quaternion.identity);
 
         if (bulletObj.TryGetComponent(out EnemyBullet bullet))
         {
