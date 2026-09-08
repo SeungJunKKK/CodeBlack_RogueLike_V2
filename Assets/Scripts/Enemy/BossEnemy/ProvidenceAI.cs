@@ -368,7 +368,7 @@ public class ProvidenceAI : EnemyBase
     {
         if (m_ExplosionPrefab != null)
         {
-            GameObject fx = Instantiate(m_ExplosionPrefab, new Vector2(x, y), Quaternion.identity);
+            GameObject fx = PoolManager.Instance.Get(m_ExplosionPrefab, new Vector2(x, y), Quaternion.identity);
             if (fx.TryGetComponent(out BossSpreadingEffect effect))
             {
                 float dmg = isBigPillar ? m_Damage * 1.5f : m_Damage * 0.8f;
