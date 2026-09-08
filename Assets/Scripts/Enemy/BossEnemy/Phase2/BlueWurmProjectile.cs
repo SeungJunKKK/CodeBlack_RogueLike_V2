@@ -8,6 +8,7 @@ public class BlueWurmProjectile : MonoBehaviour
     [SerializeField] private float m_Damage = 10f;
     [SerializeField] private float m_Speed = 12f;
     [SerializeField] private float m_Lifetime = 3f;
+    private float m_LifeTimer;
 
     [Header("Collision Settings")]
     [SerializeField] private LayerMask m_PlayerLayer;
@@ -36,7 +37,7 @@ public class BlueWurmProjectile : MonoBehaviour
 
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
-        Destroy(gameObject, m_Lifetime);
+        m_LifeTimer = 0f;
     }
 
     private void Awake()
@@ -50,7 +51,12 @@ public class BlueWurmProjectile : MonoBehaviour
         {
             return;
         }
-
+        m_LifeTimer += Time.deltaTime;
+        if (m_LifeTimer >= m_Lifetime)
+        {
+            ReturnToPool();
+            return;
+        }
         MoveProjectile();
         CheckPlayerOverlap();
     }
@@ -101,8 +107,21 @@ public class BlueWurmProjectile : MonoBehaviour
 
             player.TakeDamage(new DamageInfo { Amount = m_Damage, HitPoint = hitCollider.bounds.center, HitDirection = m_Direction, Attacker = null });
 
-            Destroy(gameObject);
+            ReturnToPool();
             return;
+        }
+    }
+
+    private void ReturnToPool()
+    {
+        m_IsInitialized = false;
+        if (TryGetComponent(out PooledObject pooledObj))
+        {
+            pooledObj.Return();
+        }
+        else
+        {
+            Destroy(gameObject);
         }
     }
 }

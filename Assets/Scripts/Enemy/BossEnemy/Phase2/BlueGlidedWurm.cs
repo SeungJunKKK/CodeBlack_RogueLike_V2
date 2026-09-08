@@ -93,7 +93,7 @@ public class BlueGildedWurm : GildedWurmBase
             Quaternion rot = Quaternion.Euler(0f, 0f, currentAngle);
             Vector2 dir = rot * Vector3.right;
 
-            GameObject projObj = Instantiate(m_ProjectilePrefab, spawnPos, Quaternion.identity);
+            GameObject projObj = PoolManager.Instance.Get(m_ProjectilePrefab, spawnPos, Quaternion.identity);
             if (projObj.TryGetComponent(out BlueWurmProjectile projectile))
             {
                 projectile.Setup(m_Damage, dir, m_ProjectileSpeed, m_ProjectileLifetime);
