@@ -32,14 +32,14 @@ public class PlayerWalkState : IState
         // ==========================================
         if (!m_Player.IsDefending)
         {
-            if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
+            if (verticalInput > 0.1f && m_Player.Movement.CheckLadderUp() != null)
             {
-                m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
+                m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderUp()));
                 return;
             }
-            else if (verticalInput < -0.1f && m_Player.CheckLadderDown() != null)
+            else if (verticalInput < -0.1f && m_Player.Movement.CheckLadderDown() != null)
             {
-                m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderDown()));
+                m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderDown()));
                 return;
             }
 
@@ -56,66 +56,34 @@ public class PlayerWalkState : IState
         if (m_Player.IsDefending)
         {
             bool isPressingForward = (m_Player.IsFacingRight && currentInput > 0) || (!m_Player.IsFacingRight && currentInput < 0);
-
             if (isPressingForward)
             {
                 targetSpeed = currentInput * m_Player.Stats.MoveSpeed.Value;
             }
-            
         }
         else
         {
-            // 일반 모드: 기존처럼 자유롭게 이동
             targetSpeed = currentInput * m_Player.Stats.MoveSpeed.Value;
         }
 
         // ==========================================
         //  3. 실제 물리 이동 적용 및 Idle 상태 전환
         // ==========================================
-        m_Player.Rb.linearVelocity = new Vector2(targetSpeed, m_Player.Rb.linearVelocity.y);
-
+        m_Player.Movement.SetHorizontalVelocity(targetSpeed);
         if (targetSpeed == 0f)
         {
             m_Player.ChangeState(new PlayerIdleState(m_Player));
             return;
         }
+
         // ==========================================
-        //  4. 스킬 처리 
+        //  4. 스킬 처리
         // ==========================================
-        // Z 스킬
-        if (m_Player.Input.IsPrimaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
+       if(m_Player.TryHandleSkillInput())
         {
-            IState state = m_Player.GetPrimaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
-        // X 스킬
-        if (m_Player.Input.IsSecondaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
-        {
-            IState state = m_Player.GetSecondaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
             return;
         }
 
-        // C 스킬 
-        if (m_Player.Input.IsUtilitySkillPressed
-             && m_Player.CooldownManager.IsSkillReady(SkillType.Utility_C))
-        {
-            IState state = m_Player.GetUtilitySkillState();
-            if (state != null)
-            {
-                m_Player.ChangeState(state);
-            }
-            return;
-        }
-
-        // V 스킬 
-        if (m_Player.Input.IsUltimateSkillPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
-        {
-            IState state = m_Player.GetUltimateSkillState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
     }
 
     public void Exit() { }

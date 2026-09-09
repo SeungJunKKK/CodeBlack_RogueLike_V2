@@ -14,13 +14,14 @@ public enum EDustType
 public class PlayerController : MonoBehaviour,IDamageable
 {
     [Header("Survivor Data")]
-    [SerializeField] private SurvivorData survivorData; // 클래스 내부로 이동
+    [SerializeField] private SurvivorData survivorData; 
     public SurvivorData SurvivorData => survivorData;
 
     protected IState m_CurrentState;
     private bool m_IsHitStopping = false;
     private PlayerInventory m_inventory;
 
+    public PlayerMovement Movement { get; private set; }
     public PlayerStats Stats { get; private set; }
     public Rigidbody2D Rb { get; private set; }
     public Animator Anim { get; private set; }
@@ -91,11 +92,18 @@ public class PlayerController : MonoBehaviour,IDamageable
         Stats = GetComponent<PlayerStats>();
         m_inventory = GetComponent<PlayerInventory>();
         Input = GetComponent<PlayerInput>();
+        Movement = GetComponent<PlayerMovement>();
+
+        if (Movement == null)
+        {
+            Movement = gameObject.AddComponent<PlayerMovement>();
+            Debug.LogWarning("[PlayerController] PlayerMovement가 프리팹에 없어 런타임에 추가됬습니다.");
+        }
 
         if (Input == null)
         {
             Input = gameObject.AddComponent<PlayerInput>();
-            Debug.LogWarning("[PlayerController] 프리팹에 PlayerInput이 없어 런타임 추가했습니다. 프리팹에 직접 추가해 주세요");
+            Debug.LogWarning("[PlayerController] 프리팹에 PlayerInput이 없어 런타임에 추가됬습니다. ");
         }
 
         if (DifficultyManager.Instance.SelectedDifficulty == EGameDifficulty.Drizzle)
@@ -132,6 +140,60 @@ public class PlayerController : MonoBehaviour,IDamageable
         }
     }
 
+    /// <summary>
+    /// Z/X/C/V 스킬 입력을 처리합니다.
+    /// 스킬이 발동되어 상태 전이가 발생하면 true를 반환
+    /// </summary>
+    public bool TryHandleSkillInput()
+    {
+        // Z 스킬 (Primary Attack)
+        if (Input.IsPrimaryAttackPressed && CooldownManager.IsSkillReady(SkillType.Primary_Z))
+        {
+            IState state = GetPrimaryAttackState();
+            if (state != null)
+            {
+                ChangeState(state);
+                return true;
+            }
+        }
+
+        // X 스킬 (Secondary Attack)
+        if (Input.IsSecondaryAttackPressed && CooldownManager.IsSkillReady(SkillType.Secondary_X))
+        {
+            IState state = GetSecondaryAttackState();
+            if (state != null)
+            {
+                ChangeState(state);
+                return true;
+            }
+        }
+
+        // C 스킬 (Utility Skill)
+        if (Input.IsUtilitySkillPressed && CooldownManager.IsSkillReady(SkillType.Utility_C))
+        {
+            IState state = GetUtilitySkillState();
+            if (state != null)
+            {
+                ChangeState(state);
+                return true;
+            }
+        }
+
+        // V 스킬 (Ultimate Skill)
+        if (Input.IsUltimateSkillPressed && CooldownManager.IsSkillReady(SkillType.Ultimate_V))
+        {
+            IState state = GetUltimateSkillState();
+            if (state != null)
+            {
+                ChangeState(state);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
     // ==========================================
     //  넉백 이벤트 발생 시 실행 로직
     // ==========================================
@@ -156,8 +218,6 @@ public class PlayerController : MonoBehaviour,IDamageable
             }
             else
             {
-                // 위에서 아래로 내려찍기 
-                // 공격자의 위치를 기준으로 플레이어가 반대편으로 밀림
                 float backwardDir = (transform.position.x > e.AttackerPosX) ? 1f : -1f;
                 finalKnockback = new Vector2(backwardDir, 0.5f).normalized * e.KnockbackForce;
             }
@@ -166,13 +226,12 @@ public class PlayerController : MonoBehaviour,IDamageable
         Rb.linearVelocity = Vector2.zero;
         Rb.AddForce(finalKnockback, ForceMode2D.Impulse);
 
-        //플레이어 스턴 구현 시
-        // ChangeState(new PlayerHitState(this)); 
+        //Todo : 플레이어 스턴 구현 
     }
 
 
     /// <summary>
-    /// 캐릭터의 좌우 방향 전환을 처리합니다. 자식 클래스에서 오버라이드하여 방향을 고정할 수 있습니다.
+    /// 캐릭터의 좌우 방향 전환을 처리합니다. 자식 클래스에서 오버라이드하여 방향을 고정
     /// </summary>
     protected virtual void UpdateFacingDirection()
     {
@@ -274,48 +333,7 @@ public class PlayerController : MonoBehaviour,IDamageable
 
         });
     }
-
-    /// <summary>
-    /// 플레이어의 몸이 현재 사다리 영역(LadderLayer)과 겹쳐있는지 검사합니다.
-    /// </summary>
-    public bool IsTouchingLadder()
-    {
-        // 플레이어 몸통 중심점
-        Vector2 centerPos = (Vector2)transform.position + new Vector2(0f, 0.2f);
-        Collider2D col = Physics2D.OverlapCircle(centerPos, 0.2f, LadderLayer);
-
-        if (col == null && FeetPos != null)
-        {
-            col = Physics2D.OverlapCircle(FeetPos.position, 0.2f, LadderLayer);
-        }
-
-
-        return col != null;
-    }
-
-
-    /// <summary>
-    /// 플레이어 몸 중심에서 위로 레이저를 쏴서 사다리를 감지합니다. (사다리 앞에서 위 방향키 누를 때 사용)
-    /// </summary>
-    public Collider2D CheckLadderUp()
-    {
-       
-        Debug.DrawRay(transform.position, Vector2.up * LadderCheckDistance, Color.red, 2f);
-
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.up, LadderCheckDistance, LadderLayer);
-        return hit.collider;
-    }
-
-    /// <summary>
-    /// 플레이어 발밑에서 아래로 레이저를 쏴서 사다리를 감지합니다. (바닥이나 발판 위에서 아래 방향키 누를 때 사용)
-    /// </summary>
-    public Collider2D CheckLadderDown()
-    {
-        if (FeetPos == null) return null;
-
-        RaycastHit2D hit = Physics2D.Raycast(FeetPos.position, Vector2.down, LadderCheckDistance, LadderLayer);
-        return hit.collider;
-    }
+  
     /// <summary>
     /// Scene 뷰에서 플레이어 몸 중심과 발밑에서 레이저를 시각적으로 표시합니다. (디버그용)
     /// </summary>

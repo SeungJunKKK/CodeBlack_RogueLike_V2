@@ -3,9 +3,7 @@
 public class PlayerFallState : IState
 {
     private PlayerController m_Player;
-
     private int m_PlayerLayer;
-    private int m_OneWayLayer;
     private bool m_IsPassingThrough;
 
     public PlayerFallState(PlayerController player) { this.m_Player = player; }
@@ -13,68 +11,42 @@ public class PlayerFallState : IState
     public void Enter()
     {
         m_Player.Anim.Play("Jump");
-
         m_PlayerLayer = m_Player.gameObject.layer;
-        m_OneWayLayer = LayerMask.NameToLayer("OneWayGround");
 
-        Collider2D playerCol = m_Player.GetComponent<Collider2D>();
-        if (playerCol != null && m_OneWayLayer != -1)
+        if (m_Player.Movement.IsInsideOneWayPlatform())
         {
-            int layerMask = 1 << m_OneWayLayer;
-            Collider2D hit = Physics2D.OverlapBox(playerCol.bounds.center, playerCol.bounds.size, 0f, layerMask);
-
-            if (hit != null)
-            {
-                m_IsPassingThrough = true;
-                Physics2D.IgnoreLayerCollision(m_PlayerLayer, m_OneWayLayer, true);
-            }
+            m_IsPassingThrough = true;
+            m_Player.Movement.SetOneWayCollisionIgnored(m_PlayerLayer, true);
         }
-
     }
 
     public void Update()
     {
         if (m_IsPassingThrough)
         {
-            Collider2D playerCol = m_Player.GetComponent<Collider2D>();
-            int layerMask = 1 << m_OneWayLayer;
-            Collider2D hit = Physics2D.OverlapBox(playerCol.bounds.center, playerCol.bounds.size, 0f, layerMask);
-
-            if (hit == null) // 겹친 곳 없이 완전히 빠져나왔다면
+            if (!m_Player.Movement.IsInsideOneWayPlatform())
             {
-                // 통과 모드 OFF, 다시 발판을 밟을 수 있게 충돌 복구!
                 m_IsPassingThrough = false;
-                Physics2D.IgnoreLayerCollision(m_PlayerLayer, m_OneWayLayer, false);
+                m_Player.Movement.SetOneWayCollisionIgnored(m_PlayerLayer, false);
             }
         }
 
-        m_Player.Rb.linearVelocity = new Vector2(m_Player.MovementInput.x * m_Player.Stats.MoveSpeed.Value, m_Player.Rb.linearVelocity.y);
+        m_Player.Movement.SetHorizontalVelocity(m_Player.MovementInput.x * m_Player.Stats.MoveSpeed.Value);
 
         float verticalInput = m_Player.Input.Movement.y;
-        if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
+        if (verticalInput > 0.1f && m_Player.Movement.CheckLadderUp() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderUp()));
             return;
         }
-        else if (verticalInput < -0.1f && m_Player.CheckLadderDown() != null)
+        else if (verticalInput < -0.1f && m_Player.Movement.CheckLadderDown() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderDown()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderDown()));
             return;
         }
 
-        int groundLayer = LayerMask.GetMask("Default", "Ground", "Wall");
-        if (!m_IsPassingThrough)
-        {
-            groundLayer |= (1 << m_OneWayLayer);
-        }
-
-
-        Vector2 boxSize = new Vector2(0.4f, 0.1f);
-        RaycastHit2D groundHit = Physics2D.BoxCast(m_Player.FeetPos.position, boxSize, 0f, Vector2.down, 0.2f, groundLayer);
-        bool isGrounded = groundHit.collider != null;
-
-        
-        if (isGrounded && m_Player.Rb.linearVelocity.y <= 0.05f)
+        bool isGrounded = m_Player.Movement.CheckGrounded(!m_IsPassingThrough);
+        if (isGrounded && m_Player.Movement.GetVerticalVelocity() <= 0.05f)
         {
             if (m_Player.MovementInput.x != 0)
             {
@@ -87,47 +59,17 @@ public class PlayerFallState : IState
             return;
         }
 
-        // Z 스킬
-        if (m_Player.Input.IsPrimaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
+     if(m_Player.TryHandleSkillInput())
         {
-            IState state = m_Player.GetPrimaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
-        // X 스킬
-        if (m_Player.Input.IsSecondaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
-        {
-            IState state = m_Player.GetSecondaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
-
-        // C 스킬 
-        if (m_Player.Input.IsUtilitySkillPressed
-             && m_Player.CooldownManager.IsSkillReady(SkillType.Utility_C))
-        {
-            IState state = m_Player.GetUtilitySkillState();
-            if (state != null)
-            {
-                m_Player.ChangeState(state);
-            }
-            return;
-        }
-
-        // V 스킬 
-        if (m_Player.Input.IsUltimateSkillPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
-        {
-            IState state = m_Player.GetUltimateSkillState();
-            if (state != null) m_Player.ChangeState(state);
             return;
         }
     }
 
     public void Exit()
     {
-        if (m_IsPassingThrough && m_OneWayLayer != -1)
+        if (m_IsPassingThrough)
         {
-            Physics2D.IgnoreLayerCollision(m_PlayerLayer, m_OneWayLayer, false);
+            m_Player.Movement.SetOneWayCollisionIgnored(m_PlayerLayer, false);
             m_IsPassingThrough = false;
         }
     }
