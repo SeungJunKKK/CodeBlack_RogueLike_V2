@@ -41,12 +41,13 @@ public class EnemyBullet : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         PlayerController player = collision.GetComponent<PlayerController>() ?? collision.GetComponentInParent<PlayerController>();
+        int hitLayer = collision.gameObject.layer;
         if (player != null)
         {
             player.TakeDamage(new DamageInfo { Amount = m_Damage, HitPoint = collision.bounds.center, HitDirection = m_Direction, Attacker = null });
             this.ReturnToPool();
         }
-        else if (collision.CompareTag("Ground") || collision.CompareTag("OneWayGround")) // 지면에 닿으면 소멸
+        else if (hitLayer == LayerMask.NameToLayer("Ground") || hitLayer == LayerMask.NameToLayer("OneWayGround")) // 지면에 닿으면 소멸
         {
             this.ReturnToPool();
         }
