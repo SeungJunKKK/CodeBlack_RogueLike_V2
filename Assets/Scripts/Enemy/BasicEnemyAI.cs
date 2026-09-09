@@ -390,25 +390,13 @@ public class BasicEnemyAI : EnemyBase
         }
         else
         {
-            ReturnToPool();
+            this.ReturnToPool();
         }
     }
 
     public void DeathComplete()
     {
-        ReturnToPool();
-    }
-
-    protected virtual void ReturnToPool()
-    {
-        if (TryGetComponent(out PooledObject pooledObj))
-        {
-            pooledObj.Return();
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        this.ReturnToPool();
     }
 
 #if UNITY_EDITOR
