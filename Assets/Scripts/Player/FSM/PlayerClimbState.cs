@@ -8,8 +8,6 @@ public class PlayerClimbState : IState
     private Collider2D m_LadderCollider;
     private float m_OriginalGravity;
     private int m_PlayerLayer;
-    private int m_OneWayGroundLayer;
-    //private int m_GroundLayer;
 
     public PlayerClimbState(PlayerController player, Collider2D ladderCollider)
     {
@@ -19,21 +17,15 @@ public class PlayerClimbState : IState
 
     public void Enter()
     {
-        m_OriginalGravity = m_Player.Rb.gravityScale;
-        m_Player.Rb.gravityScale = 0f;             
-        m_Player.Rb.linearVelocity = Vector2.zero;
+        m_OriginalGravity = m_Player.Movement.GetGravityScale();
+        m_Player.Movement.DisableGravity();
+        m_Player.Movement.StopAll();
 
         m_PlayerLayer = m_Player.gameObject.layer;
-        m_OneWayGroundLayer = LayerMask.NameToLayer("OneWayGround");
-        
-        if (m_OneWayGroundLayer != -1)
-        {
-            Physics2D.IgnoreLayerCollision(m_PlayerLayer, m_OneWayGroundLayer, true);
-        }
+        m_Player.Movement.SetOneWayCollisionIgnored(m_PlayerLayer, true);
 
         m_Player.Anim.Play("Climb");
     }
-        
 
     public void Update()
     {
@@ -50,7 +42,7 @@ public class PlayerClimbState : IState
             return;
         }
 
-        if (!m_Player.IsTouchingLadder())
+        if (!m_Player.Movement.IsTouchingLadder())
         {
             m_Player.ChangeState(new PlayerFallState(m_Player));
             return;
@@ -60,8 +52,7 @@ public class PlayerClimbState : IState
         float verticalInput = m_Player.Input.Movement.y;
         float currentMoveSpeed = m_Player.Stats.MoveSpeed.Value > 0f ? m_Player.Stats.MoveSpeed.Value : 4f;
         float climbSpeed = currentMoveSpeed * 1.0f;
-
-        m_Player.Rb.linearVelocity = new Vector2(0f, verticalInput * climbSpeed);
+        m_Player.Movement.SetVerticalVelocity(verticalInput * climbSpeed);
 
         if (verticalInput != 0f)
         {
@@ -75,17 +66,8 @@ public class PlayerClimbState : IState
 
     public void Exit()
     {
-        m_Player.Rb.gravityScale = m_OriginalGravity; 
+        m_Player.Movement.RestoreGravity(m_OriginalGravity);
         m_Player.Anim.speed = 1f;
-
-        if (m_OneWayGroundLayer != -1) 
-        {
-            Physics2D.IgnoreLayerCollision(m_PlayerLayer, m_OneWayGroundLayer, false);
-        }
+        m_Player.Movement.SetOneWayCollisionIgnored(m_PlayerLayer, false);
     }
 }
-
-
-
-
-

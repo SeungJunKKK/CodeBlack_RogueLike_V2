@@ -13,60 +13,49 @@ public class PlayerDashState : IState
 
     public void Enter()
     {
-
         m_Player.SpawnDustEffect(m_Player.IsFacingRight, EDustType.Dash);
         m_Player.Anim.Play("Dash");
         m_Player.PlayAddressableSFX(m_Player.Dash_SFXAddress);
         m_DashTimer = m_Player.DashDuration;
+
         float dirX = m_Player.MovementInput.x != 0 ? Mathf.Sign(m_Player.MovementInput.x) : (m_Player.IsFacingRight ? 1f : -1f);
         m_DashDirection = new Vector2(dirX, 0f);
 
         m_Player.IsInvincible = true;
-        m_Player.gameObject.layer = LayerMask.NameToLayer("PlayerDodge");
+        m_Player.Movement.ApplyDashLayer();
         m_Player.CooldownManager.UseSkill(SkillType.Utility_C);
-
-        //m_Player.Rb.linearVelocity = m_DashDirection * m_Player.DashSpeed;
-        //m_Player.Rb.gravityScale = 0f;
-
-        m_Player.Rb.linearVelocity = new Vector2(m_DashDirection.x * m_Player.DashSpeed, m_Player.Rb.linearVelocity.y);
+        m_Player.Movement.SetHorizontalVelocity(m_DashDirection.x * m_Player.DashSpeed);
     }
 
     public void Update()
     {
         float verticalInput = m_Player.Input.Movement.y;
-        if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
+        if (verticalInput > 0.1f && m_Player.Movement.CheckLadderUp() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderUp()));
             return;
         }
-        else if (verticalInput < -0.1f && m_Player.CheckLadderDown() != null)
+        else if (verticalInput < -0.1f && m_Player.Movement.CheckLadderDown() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderDown()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderDown()));
             return;
         }
 
         m_DashTimer -= Time.deltaTime;
 
-        int wallLayer = LayerMask.GetMask("Default", "Ground", "Wall");
-
-        Vector2 rayStart = (Vector2)m_Player.transform.position + new Vector2(0f, 0.25f);
-
-        bool isWallAhead = Physics2D.Raycast(rayStart, m_DashDirection, 0.3f, wallLayer);
-
-        Debug.DrawRay(rayStart, m_DashDirection * 0.3f, Color.red);
-
+        bool isWallAhead = m_Player.Movement.CheckWallAhead(m_DashDirection);
         if (isWallAhead)
         {
-            m_Player.Rb.linearVelocity = new Vector2(0f, m_Player.Rb.linearVelocity.y);
+            m_Player.Movement.StopHorizontal();
         }
         else
         {
-            m_Player.Rb.linearVelocity = new Vector2(m_DashDirection.x * m_Player.DashSpeed, m_Player.Rb.linearVelocity.y);
+            m_Player.Movement.SetHorizontalVelocity(m_DashDirection.x * m_Player.DashSpeed);
         }
 
         if (m_DashTimer <= 0)
         {
-            if (Mathf.Abs(m_Player.Rb.linearVelocity.y) > 0.1f)
+            if (Mathf.Abs(m_Player.Movement.GetVerticalVelocity()) > 0.1f)
             {
                 m_Player.ChangeState(new PlayerFallState(m_Player));
             }
@@ -84,7 +73,7 @@ public class PlayerDashState : IState
     public void Exit()
     {
         m_Player.IsInvincible = false;
-        m_Player.gameObject.layer = m_Player.OriginalLayer;
-        m_Player.Rb.linearVelocity = new Vector2(0f, m_Player.Rb.linearVelocity.y);
+        m_Player.Movement.RestoreOriginalLayer();
+        m_Player.Movement.StopHorizontal();
     }
 }

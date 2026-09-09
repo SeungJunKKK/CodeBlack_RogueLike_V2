@@ -8,35 +8,30 @@ public class PlayerJumpState : IState
 
     public void Enter()
     {
-        m_Player.SpawnDustEffect(m_Player.IsFacingRight, EDustType.Jump); 
+        m_Player.SpawnDustEffect(m_Player.IsFacingRight, EDustType.Jump);
         m_Player.Anim.Play("Jump");
         m_Player.PlayAddressableSFX(m_Player.Jump_SFXAddress);
-        m_Player.Rb.linearVelocity = new Vector2(m_Player.Rb.linearVelocity.x, m_Player.JumpForce);
+        m_Player.Movement.ApplyJump(m_Player.JumpForce);
     }
 
     public void Update()
     {
-        m_Player.Rb.linearVelocity = new Vector2(m_Player.MovementInput.x * m_Player.Stats.MoveSpeed.Value, m_Player.Rb.linearVelocity.y);
+        m_Player.Movement.SetHorizontalVelocity(m_Player.MovementInput.x * m_Player.Stats.MoveSpeed.Value);
 
         float verticalInput = m_Player.Input.Movement.y;
-        if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
+        if (verticalInput > 0.1f && m_Player.Movement.CheckLadderUp() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderUp()));
             return;
         }
-        else if (verticalInput < -0.1f && m_Player.CheckLadderDown() != null)
+        else if (verticalInput < -0.1f && m_Player.Movement.CheckLadderDown() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderDown()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderDown()));
             return;
         }
 
-        int groundLayer = LayerMask.GetMask("Default", "Ground", "OneWayGround", "Wall");
-
-        Vector2 boxSize = new Vector2(0.4f, 0.1f);
-        RaycastHit2D groundHit = Physics2D.BoxCast(m_Player.FeetPos.position, boxSize, 0f, Vector2.down, 0.2f, groundLayer);
-        bool isGrounded = groundHit.collider != null;
-
-        if (isGrounded && m_Player.Rb.linearVelocity.y <= 0.05f)
+        bool isGrounded = m_Player.Movement.CheckGrounded(true);
+        if (isGrounded && m_Player.Movement.GetVerticalVelocity() <= 0.05f)
         {
             if (m_Player.MovementInput.x != 0)
             {
@@ -49,40 +44,11 @@ public class PlayerJumpState : IState
             return;
         }
 
-        // Z 스킬
-        if (m_Player.Input.IsPrimaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
+       if(m_Player.TryHandleSkillInput())
         {
-            IState state = m_Player.GetPrimaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
-        // X 스킬
-        if (m_Player.Input.IsSecondaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
-        {
-            IState state = m_Player.GetSecondaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
             return;
         }
 
-        // C 스킬 
-        if (m_Player.Input.IsUtilitySkillPressed
-             && m_Player.CooldownManager.IsSkillReady(SkillType.Utility_C))
-        {
-            IState state = m_Player.GetUtilitySkillState();
-            if (state != null)
-            {
-                m_Player.ChangeState(state);
-            }
-            return;
-        }
-
-        // V 스킬 
-        if (m_Player.Input.IsUltimateSkillPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
-        {
-            IState state = m_Player.GetUltimateSkillState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
     }
 
     public void Exit() { }

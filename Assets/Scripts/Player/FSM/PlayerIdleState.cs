@@ -1,5 +1,4 @@
-﻿using UnityEditor.U2D.Aseprite;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PlayerIdleState : IState
 {
@@ -12,29 +11,28 @@ public class PlayerIdleState : IState
 
     public void Enter()
     {
-       // Debug.Log($"<color=orange>[PlayerIdleState 진입] 현재 방어 중?: {m_Player.IsDefending}</color>");
         if (m_Player.IsDefending)
         {
-            m_Player.Anim.Play("Shield_Idle"); 
+            m_Player.Anim.Play("Shield_Idle");
         }
         else
         {
-            m_Player.Anim.Play("Idle"); 
+            m_Player.Anim.Play("Idle");
         }
-        m_Player.Rb.linearVelocity = Vector2.zero;
+        m_Player.Movement.StopAll();
     }
 
     public void Update()
     {
         float verticalInput = m_Player.Input.Movement.y;
-        if (verticalInput > 0.1f && m_Player.CheckLadderUp() != null)
+        if (verticalInput > 0.1f && m_Player.Movement.CheckLadderUp() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderUp()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderUp()));
             return;
         }
-        else if (verticalInput < -0.1f && m_Player.CheckLadderDown() != null)
+        else if (verticalInput < -0.1f && m_Player.Movement.CheckLadderDown() != null)
         {
-            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.CheckLadderDown()));
+            m_Player.ChangeState(new PlayerClimbState(m_Player, m_Player.Movement.CheckLadderDown()));
             return;
         }
 
@@ -48,44 +46,15 @@ public class PlayerIdleState : IState
             m_Player.ChangeState(new PlayerJumpState(m_Player));
             return;
         }
-        // Z 스킬
-        if (m_Player.Input.IsPrimaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Primary_Z))
-        {
-            IState state = m_Player.GetPrimaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
-        // X 스킬
-        if (m_Player.Input.IsSecondaryAttackPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Secondary_X))
-        {
-            IState state = m_Player.GetSecondaryAttackState();
-            if (state != null) m_Player.ChangeState(state);
-            return;
-        }
 
-        // C 스킬 
-        if (m_Player.Input.IsUtilitySkillPressed
-             && m_Player.CooldownManager.IsSkillReady(SkillType.Utility_C))
+        //스킬 처리
+        if(m_Player.TryHandleSkillInput())
         {
-            IState state = m_Player.GetUtilitySkillState();
-            if (state != null)
-            {
-                m_Player.ChangeState(state);
-            }
-            return;
-        }
-
-        // V 스킬 
-        if (m_Player.Input.IsUltimateSkillPressed && m_Player.CooldownManager.IsSkillReady(SkillType.Ultimate_V))
-        {
-            IState state = m_Player.GetUltimateSkillState();
-            if (state != null) m_Player.ChangeState(state);
             return;
         }
     }
 
     public void Exit()
     {
-        //Debug.Log("시스템: 대기(Idle) 상태 해제.");
     }
 }
