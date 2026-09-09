@@ -55,7 +55,7 @@ public class RockShockwave : MonoBehaviour
 
         if (m_LifeTimer >= m_Lifetime)
         {
-            ReturnToPool();
+            StopAndReturn();
             return;
         }
 
@@ -67,7 +67,7 @@ public class RockShockwave : MonoBehaviour
 
         if (wallHit.collider != null)
         {
-            ReturnToPool();
+            StopAndReturn();
             return;
         }
 
@@ -84,7 +84,7 @@ public class RockShockwave : MonoBehaviour
         }
         else
         {
-            ReturnToPool();
+            StopAndReturn();
             return;
         }
 
@@ -97,7 +97,7 @@ public class RockShockwave : MonoBehaviour
 
         if (hitLayer == LayerMask.NameToLayer("Wall") || hitLayer == LayerMask.NameToLayer("Default"))
         {
-            ReturnToPool();
+            StopAndReturn();
             return;
         }
 
@@ -127,17 +127,9 @@ public class RockShockwave : MonoBehaviour
         }
     }
 
-    private void ReturnToPool()
+    private void StopAndReturn()
     {
         m_Rigidbody.linearVelocity = Vector2.zero;
-
-        if (TryGetComponent(out PooledObject pooledObj))
-        {
-            pooledObj.Return();
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        this.ReturnToPool();
     }
 }

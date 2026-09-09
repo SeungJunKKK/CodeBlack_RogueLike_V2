@@ -32,7 +32,7 @@ public class EnemyBullet : MonoBehaviour
         m_LifeTimer += Time.deltaTime;
         if (m_LifeTimer >= m_LifeTime)
         {
-            ReturnToPool();
+            this.ReturnToPool();
             return;
         }
         transform.position += (Vector3)(m_Direction * m_Speed * Time.deltaTime);
@@ -44,23 +44,11 @@ public class EnemyBullet : MonoBehaviour
         if (player != null)
         {
             player.TakeDamage(new DamageInfo { Amount = m_Damage, HitPoint = collision.bounds.center, HitDirection = m_Direction, Attacker = null });
-            ReturnToPool();
+            this.ReturnToPool();
         }
         else if (collision.CompareTag("Ground") || collision.CompareTag("OneWayGround")) // 지면에 닿으면 소멸
         {
-            ReturnToPool();
-        }
-    }
-
-    private void ReturnToPool()
-    {
-        if (TryGetComponent(out PooledObject pooledObj))
-        {
-            pooledObj.Return();
-        }
-        else
-        {
-            Destroy(gameObject);
+            this.ReturnToPool();
         }
     }
 }

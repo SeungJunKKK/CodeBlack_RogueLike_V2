@@ -72,7 +72,7 @@ public class PurpleCircleEffect : MonoBehaviour, IPoolable
     private IEnumerator CoReturnAfter(float delay)
     {
         yield return new WaitForSeconds(delay);
-        ReturnToPool();
+        this.ReturnToPool();
     }
 
     private void Update()
@@ -80,7 +80,7 @@ public class PurpleCircleEffect : MonoBehaviour, IPoolable
         m_LifeTimer += Time.deltaTime; 
         if (m_LifeTimer >= m_FailsafeLifeTime)
         {
-            ReturnToPool();
+            this.ReturnToPool();
             return;
         }
         if (m_IsSpinning)
@@ -124,17 +124,5 @@ public class PurpleCircleEffect : MonoBehaviour, IPoolable
 
         // 판정 프레임 유지 후 오브젝트 파괴
         StartCoroutine(CoReturnAfter(0.2f));
-    }
-
-    private void ReturnToPool()
-    {
-        if (TryGetComponent(out PooledObject pooledObj))
-        {
-            pooledObj.Return();
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
     }
 }

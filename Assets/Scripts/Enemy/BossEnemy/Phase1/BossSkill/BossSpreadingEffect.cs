@@ -51,7 +51,7 @@ public class BossSpreadingEffect : MonoBehaviour
         m_LifeTimer += Time.deltaTime;
         if (m_LifeTimer >= m_LifeTime)
         {
-            ReturnToPool();
+            this.ReturnToPool();
         }
     }
 
@@ -70,18 +70,6 @@ public class BossSpreadingEffect : MonoBehaviour
                 Attacker = m_Attacker
             });
             m_Collider.enabled = false;
-        }
-    }
-
-    private void ReturnToPool()
-    {
-        if (TryGetComponent(out PooledObject pooledObj))
-        {
-            pooledObj.Return();
-        }
-        else
-        {
-            Destroy(gameObject);
         }
     }
 }

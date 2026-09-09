@@ -54,7 +54,7 @@ public class BlueWurmProjectile : MonoBehaviour
         m_LifeTimer += Time.deltaTime;
         if (m_LifeTimer >= m_Lifetime)
         {
-            ReturnToPool();
+            this.ReturnToPool();
             return;
         }
         MoveProjectile();
@@ -107,21 +107,8 @@ public class BlueWurmProjectile : MonoBehaviour
 
             player.TakeDamage(new DamageInfo { Amount = m_Damage, HitPoint = hitCollider.bounds.center, HitDirection = m_Direction, Attacker = null });
 
-            ReturnToPool();
+            this.ReturnToPool();
             return;
-        }
-    }
-
-    private void ReturnToPool()
-    {
-        m_IsInitialized = false;
-        if (TryGetComponent(out PooledObject pooledObj))
-        {
-            pooledObj.Return();
-        }
-        else
-        {
-            Destroy(gameObject);
         }
     }
 }
