@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8971656066643195291}
   - component: {fileID: 7028181631505580851}
   - component: {fileID: 859458796880906227}
+  - component: {fileID: 1319727235787182591}
   m_Layer: 9
   m_Name: Providence
   m_TagString: Untagged
@@ -225,14 +226,35 @@ MonoBehaviour:
   m_CircleSpawnInterval: 0.4
   m_GroundLayer:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 16392
   m_TargetLayer:
     serializedVersion: 2
     m_Bits: 64
   m_TrailRenderer: {fileID: 0}
   m_SlashHitboxOffset: {x: 1.5, y: 0}
   m_SlashHitboxSize: {x: 2, y: 2}
-  m_UmbraPrefab: {fileID: -4681822585612519314, guid: 4f9a2728e8a717d40abd1bce2b39328e, type: 3}
-  m_SanctuaryGuardPrefab: {fileID: 7296318546181450997, guid: 80c7c5eb433cd304e9c09e8ed8d0416c, type: 3}
   m_CurrentState: 0
   m_CombatState: 0
+--- !u!114 &1319727235787182591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823091881336673170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f5161b15e67cdf4da53d4210a087497, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSummonModule
+  m_UmbraPrefab: {fileID: -4681822585612519314, guid: 4f9a2728e8a717d40abd1bce2b39328e, type: 3}
+  m_SanctuaryGuardPrefab: {fileID: 7296318546181450997, guid: 80c7c5eb433cd304e9c09e8ed8d0416c, type: 3}
+  m_GroundLayer:
+    serializedVersion: 2
+    m_Bits: 16392
+  m_UmbraDamageMultiplier: 0.8
+  m_GuardOffsets:
+  - -3
+  - 3
+  m_RayStartHeight: 2
+  m_RayLength: 25

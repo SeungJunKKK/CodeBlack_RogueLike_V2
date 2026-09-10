@@ -62,13 +62,7 @@ public class ProvidenceAI : EnemyBase
     [SerializeField] private Vector2 m_SlashHitboxOffset = new Vector2(1.5f, 0f);
     [SerializeField] private Vector2 m_SlashHitboxSize = new Vector2(2f, 2f);
 
-    [Header("Phase 3 Umbra (Shadow Clone) Setting")]
-    [SerializeField] private ProvidenceUmbraAI m_UmbraPrefab;
-    private ProvidenceUmbraAI m_SpawnedUmbra;
-
-    [Header("Phase 3 Sanctuary Guards Setting")]
-    [SerializeField] private GameObject m_SanctuaryGuardPrefab;
-    private List<GameObject> m_SpawnedGuards = new List<GameObject>();
+    private BossSummonModule m_BossSummonModule;
 
     protected Animator m_Animator;
     protected BoxCollider2D m_Collider;
@@ -89,6 +83,8 @@ public class ProvidenceAI : EnemyBase
         m_Collider = GetComponent<BoxCollider2D>();
         m_Animator = GetComponent<Animator>();
         if (m_TrailRenderer != null) m_TrailRenderer.emitting = false;
+
+        m_BossSummonModule = GetComponent<BossSummonModule>();
     }
 
     public override void SetTarget(Transform target) => Player = target;
@@ -136,58 +132,11 @@ public class ProvidenceAI : EnemyBase
         ChangeCombatState(EProvidenceCombatState.Approach);
         ChangeState(EProvidenceState.Combat);
 
-        if (m_UmbraPrefab != null && m_SpawnedUmbra == null)
+        if (m_BossSummonModule != null)
         {
-            m_SpawnedUmbra = Instantiate(m_UmbraPrefab, transform.position, Quaternion.identity);
-        }
-        if (m_SpawnedUmbra != null)
-        {
-            m_SpawnedUmbra.ActivateUmbra(Player, 0.8f);
-        }
-
-        if (m_SanctuaryGuardPrefab != null)
-        {
-            SpawnSanctuaryGuards();
+            m_BossSummonModule.SummonAll(Player);
         }
     }
-
-    private void SpawnSanctuaryGuards()
-    {
-        // 기존에 혹시 살아있는 수호자가 있다면 정리
-        foreach (var guard in m_SpawnedGuards)
-        {
-            if (guard != null) Destroy(guard);
-        }
-        m_SpawnedGuards.Clear();
-
-        float[] offsets = { -3f, 3f };
-        var difficulty = DifficultyManager.Instance;
-        float coeff = difficulty != null ? difficulty.Coefficient : 1f;
-
-        foreach (float offset in offsets)
-        {
-            Vector2 rayStartPos = new Vector2(transform.position.x + offset, transform.position.y + 2f);
-
-            RaycastHit2D hit = Physics2D.Raycast(rayStartPos, Vector2.down, 25f, m_GroundLayer);
-
-            Vector3 spawnPos = new Vector3(rayStartPos.x, transform.position.y, transform.position.z);
-
-            if (hit.collider != null)
-            {
-                spawnPos = new Vector3(rayStartPos.x, hit.point.y, transform.position.z);
-            }
-
-            // 수호자 생성
-            GameObject guardObj = Instantiate(m_SanctuaryGuardPrefab, spawnPos, Quaternion.identity);
-
-            if (guardObj.TryGetComponent(out SanctuaryGuardAI guardAI))
-            {
-                guardAI.InitGuard(Player, coeff);
-            }
-            m_SpawnedGuards.Add(guardObj);
-        }
-    }
-
     private void Update()
     {
         if (!m_IsBattleStarted || Player == null || m_CurrentHp <= 0f) return;
@@ -571,10 +520,9 @@ public class ProvidenceAI : EnemyBase
         if (m_TrailRenderer != null) m_TrailRenderer.emitting = false;
         m_Rigidbody.bodyType = RigidbodyType2D.Dynamic;
 
-        // 💡 [핵심 추가] 보스가 죽으면 분신도 같이 퇴장
-        if (m_SpawnedUmbra != null)
-        {
-            m_SpawnedUmbra.DeactivateUmbra();
+        if (m_BossSummonModule != null)
+        { 
+            m_BossSummonModule.DespawnUmbra();
         }
 
         if (m_Animator != null) m_Animator.Play("Death");
