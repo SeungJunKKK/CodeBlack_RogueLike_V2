@@ -42,13 +42,7 @@ public class ProvidenceAI : EnemyBase
     [Header("Phase 3 Variables")]
     [SerializeField] private bool m_IsPhase3 = false;
 
-    [Header("Combat: C1 Purple Circle Setting")]
-    [Tooltip("플레이어 위치에 생성될 보라색 원 프리팹")]
-    [SerializeField] private GameObject m_PurpleCirclePrefab;
-    [Tooltip("원 연속 소환 횟수")]
-    [SerializeField] private int m_CircleCount = 4;
-    [Tooltip("원 소환 간격 (초)")]
-    [SerializeField] private float m_CircleSpawnInterval = 0.4f;
+    private PurpleCircleModule m_PurpleCircleModule;
 
     [Header("Environment & Effects")]
     [SerializeField] private LayerMask m_GroundLayer;
@@ -85,6 +79,7 @@ public class ProvidenceAI : EnemyBase
         if (m_TrailRenderer != null) m_TrailRenderer.emitting = false;
 
         m_BossSummonModule = GetComponent<BossSummonModule>();
+        m_PurpleCircleModule = GetComponent<PurpleCircleModule>();
     }
 
     public override void SetTarget(Transform target) => Player = target;
@@ -254,7 +249,15 @@ public class ProvidenceAI : EnemyBase
     private void ExecuteC1Attack()
     {
         m_LastAttackName = "ShootC1";
-        StartCoroutine(CoPurpleCircleRoutine());
+
+        if (m_PurpleCircleModule == null)
+        {
+            return;
+        }
+
+        ChangeCombatState(EProvidenceCombatState.Attack);
+        m_ActionFailsafeTimer = 6.0f;
+        m_PurpleCircleModule.Execute(Player, m_Damage, FinishAction);
     }
 
     private void ExecuteTeleportSlash()
@@ -325,55 +328,6 @@ public class ProvidenceAI : EnemyBase
             }
         }
     }
-
-    private IEnumerator CoPurpleCircleRoutine()
-    {
-        ChangeCombatState(EProvidenceCombatState.Attack);
-        m_Rigidbody.bodyType = RigidbodyType2D.Kinematic;
-        m_Rigidbody.linearVelocity = Vector2.zero;
-
-        m_ActionFailsafeTimer = 6.0f;
-
-        if (m_Animator != null)
-        {
-            m_Animator.Play("ShootC1");
-        }
-        yield return new WaitForSeconds(1.0f);
-
-        if (m_Animator != null)
-        {
-            m_Animator.Play("ShootC1_2");
-        }
-
-        float duration = 4.0f;
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            if (Player != null && m_PurpleCirclePrefab != null)
-            {
-                Vector2 targetPos = Player.GetComponent<Collider2D>() != null
-                    ? Player.GetComponent<Collider2D>().bounds.center
-                    : Player.position;
-
-                for (int i = 0; i < 2; i++)
-                {
-                    GameObject circle = PoolManager.Instance.Get(m_PurpleCirclePrefab, targetPos, Quaternion.identity);
-                    if (circle.TryGetComponent(out PurpleCircleEffect effect))
-                    {
-                        float direction = (i == 0) ? 1f : -1f;
-                        effect.Setup(m_Damage * 0.7f, gameObject, direction);
-                    }
-                }
-            }
-
-            yield return new WaitForSeconds(m_CircleSpawnInterval);
-            elapsed += m_CircleSpawnInterval;
-        }
-
-        FinishAction();
-    }
-
     private IEnumerator CoTeleportDownwardSlashRoutine()
     {
         ChangeCombatState(EProvidenceCombatState.Attack);
@@ -523,6 +477,11 @@ public class ProvidenceAI : EnemyBase
         if (m_BossSummonModule != null)
         { 
             m_BossSummonModule.DespawnUmbra();
+        }
+
+        if (m_PurpleCircleModule != null)
+        {
+            m_PurpleCircleModule.Cancel();
         }
 
         if (m_Animator != null) m_Animator.Play("Death");
