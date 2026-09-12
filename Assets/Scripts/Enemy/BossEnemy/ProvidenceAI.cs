@@ -42,8 +42,6 @@ public class ProvidenceAI : EnemyBase
     [Header("Phase 3 Variables")]
     [SerializeField] private bool m_IsPhase3 = false;
 
-    private PurpleCircleModule m_PurpleCircleModule;
-
     [Header("Environment & Effects")]
     [SerializeField] private LayerMask m_GroundLayer;
     [SerializeField] private LayerMask m_TargetLayer;
@@ -57,9 +55,10 @@ public class ProvidenceAI : EnemyBase
     [SerializeField] private Vector2 m_SlashHitboxSize = new Vector2(2f, 2f);
 
     private BossSummonModule m_BossSummonModule;
+    private PurpleCircleModule m_PurpleCircleModule;
+    private TeleportSlashModule m_TeleportSlashModule;
 
     protected Animator m_Animator;
-    protected BoxCollider2D m_Collider;
     [SerializeField] private EProvidenceState m_CurrentState = EProvidenceState.None;
     [SerializeField] private EProvidenceCombatState m_CombatState = EProvidenceCombatState.Approach;
 
@@ -74,12 +73,12 @@ public class ProvidenceAI : EnemyBase
     protected virtual void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody2D>();
-        m_Collider = GetComponent<BoxCollider2D>();
         m_Animator = GetComponent<Animator>();
         if (m_TrailRenderer != null) m_TrailRenderer.emitting = false;
 
         m_BossSummonModule = GetComponent<BossSummonModule>();
         m_PurpleCircleModule = GetComponent<PurpleCircleModule>();
+        m_TeleportSlashModule = GetComponent<TeleportSlashModule>();
     }
 
     public override void SetTarget(Transform target) => Player = target;
@@ -108,8 +107,16 @@ public class ProvidenceAI : EnemyBase
     {
         m_IsBattleStarted = false;
         StopAllCoroutines();
-        m_Rigidbody.linearVelocity = Vector2.zero;
         m_Rigidbody.bodyType = RigidbodyType2D.Dynamic;
+        m_Rigidbody.linearVelocity = Vector2.zero;
+        if (m_PurpleCircleModule != null)
+        {
+            m_PurpleCircleModule.Cancel();
+        }
+        if (m_TeleportSlashModule != null)
+        {
+            m_TeleportSlashModule.Cancel();
+        }
         ChangeState(EProvidenceState.PhaseTransition);
 
         if (m_TrailRenderer != null) m_TrailRenderer.emitting = false;
@@ -263,8 +270,20 @@ public class ProvidenceAI : EnemyBase
     private void ExecuteTeleportSlash()
     {
         m_LastAttackName = "ShootZ2";
+        
+        if (m_TeleportSlashModule == null)
+        {
+            return;
+        }
+        
         m_SlashCount++;
-        StartCoroutine(CoTeleportDownwardSlashRoutine());
+
+        ChangeCombatState(EProvidenceCombatState.Attack);
+        m_SlashCooldownTimer = m_SlashCooldown;
+        m_ActionFailsafeTimer = k_MaxActionTime;
+
+        string clipName = m_IsPhase3 ? "3ShootZ2" : "ShootZ2";
+        m_TeleportSlashModule.Execute(Player, clipName, FinishAction);
     }
 
     // ==========================================
@@ -328,40 +347,6 @@ public class ProvidenceAI : EnemyBase
             }
         }
     }
-    private IEnumerator CoTeleportDownwardSlashRoutine()
-    {
-        ChangeCombatState(EProvidenceCombatState.Attack);
-        m_Rigidbody.bodyType = RigidbodyType2D.Kinematic;
-        m_Rigidbody.linearVelocity = Vector2.zero;
-        m_SlashCooldownTimer = m_SlashCooldown;
-        m_ActionFailsafeTimer = k_MaxActionTime;
-
-        if (m_TrailRenderer != null) m_TrailRenderer.emitting = true;
-        transform.position = new Vector2(Player.position.x, Player.position.y + 2.5f);
-
-        string clipName = m_IsPhase3 ? "3ShootZ2" : "ShootZ2";
-        if (m_Animator != null) m_Animator.Play(clipName, -1, 0f);
-
-        float targetY = Player.position.y;
-        RaycastHit2D hit = Physics2D.Raycast(new Vector2(Player.position.x, transform.position.y), Vector2.down, 20f, m_GroundLayer);
-        if (hit.collider != null) targetY = hit.point.y + m_Collider.bounds.extents.y;
-
-        Vector3 targetPos = new Vector3(Player.position.x, targetY, transform.position.z);
-        float elapsed = 0f;
-        while (elapsed < 0.35f)
-        {
-            if (m_CombatState != EProvidenceCombatState.Attack) yield break;
-            elapsed += Time.deltaTime;
-            Vector3 nextPos = Vector3.Lerp(transform.position, targetPos, elapsed / 0.35f);
-            if (nextPos.y < targetY) nextPos.y = targetY;
-            transform.position = nextPos;
-            yield return null;
-        }
-        transform.position = targetPos;
-
-        FinishAction();
-    }
-
     public void PerformSlash()
     {
         Debug.Log("베기 판정");
@@ -482,6 +467,11 @@ public class ProvidenceAI : EnemyBase
         if (m_PurpleCircleModule != null)
         {
             m_PurpleCircleModule.Cancel();
+        }
+
+        if (m_TeleportSlashModule != null)
+        {
+            m_TeleportSlashModule.Cancel();
         }
 
         if (m_Animator != null) m_Animator.Play("Death");
