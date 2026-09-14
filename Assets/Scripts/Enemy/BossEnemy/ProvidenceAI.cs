@@ -25,14 +25,6 @@ public class ProvidenceAI : EnemyBase
     [SerializeField] private float m_MeleeRangeLimit = 1.5f;
     [SerializeField] private float m_RecoveryDelay = 0.2f;
 
-    [Header("Combat: X1 Cascading Explosion Setting")]
-    [Tooltip("통합된 폭발 이펙트 프리팹 (하나만 등록)")]
-    [SerializeField] private GameObject m_ExplosionPrefab;
-    [Tooltip("폭발 생성 간격 (거리)")]
-    [SerializeField] private float m_ExplosionStep = 1.2f;
-    [Tooltip("폭발 간 딜레이 (초)")]
-    [SerializeField] private float m_ExplosionStepDelay = 0.06f;
-
     [Header("Combat: Pattern Counter")]
     [SerializeField] private int m_SlashCount = 0;
     [SerializeField] private int m_X1Count = 0;
@@ -43,7 +35,6 @@ public class ProvidenceAI : EnemyBase
     [SerializeField] private bool m_IsPhase3 = false;
 
     [Header("Environment & Effects")]
-    [SerializeField] private LayerMask m_GroundLayer;
     [SerializeField] private LayerMask m_TargetLayer;
     [SerializeField] private TrailRenderer m_TrailRenderer;
 
@@ -57,6 +48,7 @@ public class ProvidenceAI : EnemyBase
     private BossSummonModule m_BossSummonModule;
     private PurpleCircleModule m_PurpleCircleModule;
     private TeleportSlashModule m_TeleportSlashModule;
+    private CascadingExplosionModule m_CascadingExplosionModule;
 
     protected Animator m_Animator;
     [SerializeField] private EProvidenceState m_CurrentState = EProvidenceState.None;
@@ -79,6 +71,7 @@ public class ProvidenceAI : EnemyBase
         m_BossSummonModule = GetComponent<BossSummonModule>();
         m_PurpleCircleModule = GetComponent<PurpleCircleModule>();
         m_TeleportSlashModule = GetComponent<TeleportSlashModule>();
+        m_CascadingExplosionModule = GetComponent<CascadingExplosionModule>();
     }
 
     public override void SetTarget(Transform target) => Player = target;
@@ -117,6 +110,11 @@ public class ProvidenceAI : EnemyBase
         {
             m_TeleportSlashModule.Cancel();
         }
+        if (m_CascadingExplosionModule != null)
+        {
+            m_CascadingExplosionModule.Cancel();
+        }
+
         ChangeState(EProvidenceState.PhaseTransition);
 
         if (m_TrailRenderer != null) m_TrailRenderer.emitting = false;
@@ -291,62 +289,13 @@ public class ProvidenceAI : EnemyBase
     // ==========================================
     public void PerformExplosion()
     {
-        StartCoroutine(CoCascadingExplosionRoutine(1f));
-        StartCoroutine(CoCascadingExplosionRoutine(-1f));
-    }
-
-    private IEnumerator CoCascadingExplosionRoutine(float waveDirection)
-    {
-        float currentX = transform.position.x + (waveDirection * 1.5f);
-        bool isHitWall = false;
-
-        int maxSteps = 20;
-        int currentStep = 0;
-
-        while (!isHitWall && currentStep < maxSteps)
+        if (m_CascadingExplosionModule == null)
         {
-            float groundY = transform.position.y;
-            RaycastHit2D groundHit = Physics2D.Raycast(new Vector2(currentX, transform.position.y + 1f), Vector2.down, 5f, m_GroundLayer);
-            if (groundHit.collider != null) groundY = groundHit.point.y;
-
-            RaycastHit2D wallHit = Physics2D.Raycast(new Vector2(currentX, groundY + 0.5f), Vector2.right * waveDirection, m_ExplosionStep, m_GroundLayer);
-            if (wallHit.collider != null && !wallHit.collider.isTrigger)
-            {
-                isHitWall = true;
-                break;
-            }
-
-            Vector2 checkCenter = new Vector2(currentX, groundY + 1f);
-            Vector2 checkSize = new Vector2(m_ExplosionStep, 3f);
-            Collider2D playerHit = Physics2D.OverlapBox(checkCenter, checkSize, 0f, m_TargetLayer);
-
-            if (playerHit != null)
-            {
-                SpawnExplosionEffect(currentX, groundY, waveDirection, true);
-                break;
-            }
-
-            // 플레이어를 못 만났으면 평소대로 SmallWave 생성 후 전진 계속
-            SpawnExplosionEffect(currentX, groundY, waveDirection, false);
-
-            currentX += waveDirection * m_ExplosionStep;
-            currentStep++;
-            yield return new WaitForSeconds(m_ExplosionStepDelay);
+            return;
         }
+        m_CascadingExplosionModule.Execute(m_Damage);
     }
 
-    private void SpawnExplosionEffect(float x, float y, float dir, bool isBigPillar)
-    {
-        if (m_ExplosionPrefab != null)
-        {
-            GameObject fx = PoolManager.Instance.Get(m_ExplosionPrefab, new Vector2(x, y), Quaternion.identity);
-            if (fx.TryGetComponent(out BossSpreadingEffect effect))
-            {
-                float dmg = isBigPillar ? m_Damage * 1.5f : m_Damage * 0.8f;
-                effect.Setup(dmg, (int)dir, gameObject, isBigPillar);
-            }
-        }
-    }
     public void PerformSlash()
     {
         Debug.Log("베기 판정");
@@ -472,6 +421,11 @@ public class ProvidenceAI : EnemyBase
         if (m_TeleportSlashModule != null)
         {
             m_TeleportSlashModule.Cancel();
+        }
+        
+        if (m_CascadingExplosionModule != null)
+        {
+            m_CascadingExplosionModule.Cancel();
         }
 
         if (m_Animator != null) m_Animator.Play("Death");
