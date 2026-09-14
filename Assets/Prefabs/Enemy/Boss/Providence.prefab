@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 1319727235787182591}
   - component: {fileID: 1058507792773211918}
   - component: {fileID: 6679107631294722561}
+  - component: {fileID: 2292961198346017911}
   m_Layer: 9
   m_Name: Providence
   m_TagString: Untagged
@@ -217,15 +218,9 @@ MonoBehaviour:
   m_SlashCooldown: 2
   m_MeleeRangeLimit: 1.5
   m_RecoveryDelay: 0.4
-  m_ExplosionPrefab: {fileID: 6657628159511905508, guid: 4d4ff68d5c45fa547aff381ee65b08f9, type: 3}
-  m_ExplosionStep: 0.4
-  m_ExplosionStepDelay: 0.14
   m_SlashCount: 0
   m_X1Count: 0
   m_IsPhase3: 0
-  m_GroundLayer:
-    serializedVersion: 2
-    m_Bits: 8
   m_TargetLayer:
     serializedVersion: 2
     m_Bits: 64
@@ -292,3 +287,26 @@ MonoBehaviour:
   m_RayLength: 20
   m_LerpDuration: 0.35
   m_TrailRenderer: {fileID: 0}
+--- !u!114 &2292961198346017911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823091881336673170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81d28bd296e20784f995598f82ed595f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CascadingExplosionModule
+  m_ExplosionPrefab: {fileID: 6657628159511905508, guid: 4d4ff68d5c45fa547aff381ee65b08f9, type: 3}
+  m_ExplosionStep: 0.4
+  m_ExplosionStepDelay: 0.14
+  m_GroundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  m_TargetLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  m_MaxStep: 20
+  m_StartOffset: 1.5
