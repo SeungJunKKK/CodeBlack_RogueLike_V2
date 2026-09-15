@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class CascadingExplosionModule : MonoBehaviour
+public class CascadingExplosionModule : MonoBehaviour, IBossAttackModule
 {
     [SerializeField] private GameObject m_ExplosionPrefab;
     [SerializeField] private float m_ExplosionStep = 1.2f;
