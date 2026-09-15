@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public class PurpleCircleModule : MonoBehaviour
+public class PurpleCircleModule : MonoBehaviour, IBossAttackModule
 {
     [SerializeField] private GameObject m_PurpleCirclePrefab;
     [SerializeField] private float m_CircleSpawnInterval = 0.4f;

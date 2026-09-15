@@ -49,6 +49,7 @@ public class ProvidenceAI : EnemyBase
     private PurpleCircleModule m_PurpleCircleModule;
     private TeleportSlashModule m_TeleportSlashModule;
     private CascadingExplosionModule m_CascadingExplosionModule;
+    private IBossAttackModule[] m_BossAttackModules;
 
     protected Animator m_Animator;
     [SerializeField] private EProvidenceState m_CurrentState = EProvidenceState.None;
@@ -72,6 +73,8 @@ public class ProvidenceAI : EnemyBase
         m_PurpleCircleModule = GetComponent<PurpleCircleModule>();
         m_TeleportSlashModule = GetComponent<TeleportSlashModule>();
         m_CascadingExplosionModule = GetComponent<CascadingExplosionModule>();
+
+        m_BossAttackModules = GetComponents<IBossAttackModule>();
     }
 
     public override void SetTarget(Transform target) => Player = target;
@@ -102,18 +105,7 @@ public class ProvidenceAI : EnemyBase
         StopAllCoroutines();
         m_Rigidbody.bodyType = RigidbodyType2D.Dynamic;
         m_Rigidbody.linearVelocity = Vector2.zero;
-        if (m_PurpleCircleModule != null)
-        {
-            m_PurpleCircleModule.Cancel();
-        }
-        if (m_TeleportSlashModule != null)
-        {
-            m_TeleportSlashModule.Cancel();
-        }
-        if (m_CascadingExplosionModule != null)
-        {
-            m_CascadingExplosionModule.Cancel();
-        }
+        CancelAllModules();
 
         ChangeState(EProvidenceState.PhaseTransition);
 
@@ -413,23 +405,23 @@ public class ProvidenceAI : EnemyBase
             m_BossSummonModule.DespawnUmbra();
         }
 
-        if (m_PurpleCircleModule != null)
-        {
-            m_PurpleCircleModule.Cancel();
-        }
-
-        if (m_TeleportSlashModule != null)
-        {
-            m_TeleportSlashModule.Cancel();
-        }
-        
-        if (m_CascadingExplosionModule != null)
-        {
-            m_CascadingExplosionModule.Cancel();
-        }
+        CancelAllModules();
 
         if (m_Animator != null) m_Animator.Play("Death");
         if (BossBattleController.Instance != null) BossBattleController.Instance.OnBossDead();
+    }
+
+    private void CancelAllModules()
+    {
+        if (m_BossAttackModules == null)
+        {
+            return;
+        }
+
+        foreach (var module in m_BossAttackModules)
+        {
+            module.Cancel();
+        }
     }
     public void DeathComplete() { gameObject.SetActive(false); }
 

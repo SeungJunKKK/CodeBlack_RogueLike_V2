@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public class TeleportSlashModule : MonoBehaviour
+public class TeleportSlashModule : MonoBehaviour, IBossAttackModule
 {
     [SerializeField] private LayerMask m_GroundLayer;
     [SerializeField] private float m_TeleportHeight = 2.5f;
@@ -14,6 +14,8 @@ public class TeleportSlashModule : MonoBehaviour
     private Rigidbody2D m_Rigidbody;
     private Collider2D m_Collider;
     private Coroutine m_Routine;
+
+    public bool IsRunning => m_Routine != null;
 
     private void Awake()
     {
