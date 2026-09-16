@@ -9,7 +9,7 @@ public enum EnemyState
 }
 
 [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
-public class BasicEnemyAI : EnemyBase
+public class BasicEnemyAI : GroundEnemyBase
 {
     [Header("Target Setting")]
     public Transform Player;
@@ -17,36 +17,21 @@ public class BasicEnemyAI : EnemyBase
     [SerializeField] private LayerMask m_GroundLayer;
     [SerializeField] private LayerMask m_EnemyLayer;
 
-    protected float m_Damage;
-    protected GroundEnemyDataSO m_GroundData;
-
     private SeparationSolver m_Separation;
 
     protected BoxCollider2D m_Collider;
-    protected Animator m_Animator;
-    protected bool m_IsFacingRight = true;
-
-    // --- Sensor Data ---
-    private GroundSensor m_Sensor;
-    protected bool m_IsGrounded = true;
-    protected bool m_IsWallAhead = false;
-    protected bool m_IsGroundAhead = true;
-    protected bool m_IsWallTooHigh = false;
 
     // --- Target Info ---
     protected float m_DistanceToPlayer;
-    protected int m_Direction;
     protected bool m_IsAlignedVertically = false;
 
     // --- Combat Timer ---
-    protected float m_AttackCooldownTimer = 0f;
     protected float m_LastJumpTime;
 
     // --- FSM & Movement ---
     protected EnemyState m_CurrentState = EnemyState.None;
     protected float m_StateTimer = 0f;
     protected float m_DesiredVelocityX = 0f;
-    protected bool m_IsSpawnFinished = false;
 
     protected virtual void Awake()
     {
@@ -101,27 +86,6 @@ public class BasicEnemyAI : EnemyBase
 
         m_CurrentState = EnemyState.None;
         m_StateTimer = 0f;
-    }
-
-    protected virtual void ResetPhysics()
-    {
-        m_Rigidbody.linearVelocity = Vector2.zero;
-        m_Rigidbody.angularVelocity = 0f;
-        m_Rigidbody.rotation = 0f;
-    }
-
-    public override void OnDespawn()
-    {
-        base.OnDespawn();
-
-        m_IsSpawnFinished = false;
-        m_Rigidbody.linearVelocity = Vector2.zero;
-
-        if (m_Animator != null)
-        {
-            m_Animator.Rebind();
-            m_Animator.Update(0f);
-        }
     }
 
     protected virtual void ChangeState(EnemyState newState)
@@ -187,42 +151,6 @@ public class BasicEnemyAI : EnemyBase
             m_IsAlignedVertically = false;
             m_Direction = xDiff > 0 ? 1 : -1;
         }
-    }
-
-    protected virtual void UpdateSensors()
-    {
-        m_Sensor.Tick(m_Direction, m_GroundData, GetMaxJumpHeight());
-
-        m_IsGrounded = m_Sensor.IsGrounded;
-        m_IsGroundAhead = m_Sensor.IsGroundAhead;
-        m_IsWallAhead = m_Sensor.IsWallAhead;
-        m_IsWallTooHigh = m_Sensor.IsWallTooHigh;
-
-        if (m_Animator != null)
-        {
-            m_Animator.SetFloat("Speed", Mathf.Abs(m_Rigidbody.linearVelocity.x));
-            m_Animator.SetBool("IsGrounded", m_IsGrounded);
-        }
-    }
-
-    private float GetMaxJumpHeight()
-    {
-        float v = m_GroundData.JumpForce / m_Rigidbody.mass;
-        return (v * v) / (2f * Mathf.Abs(Physics2D.gravity.y) * m_Rigidbody.gravityScale);
-    }
-
-    protected virtual void UpdateCombat()
-    {
-        if (m_AttackCooldownTimer > 0f)
-        {
-            m_AttackCooldownTimer -= Time.deltaTime;
-        }
-    }
-
-    public override void MakeElite(EliteBuff buff)
-    {
-        base.MakeElite(buff);
-        m_Damage *= buff.DamageMultiplier;
     }
 
     public void SpawnComplete()
@@ -331,8 +259,6 @@ public class BasicEnemyAI : EnemyBase
         }
     }
 
-
-
     public void FinishAttack()
     {
         m_AttackCooldownTimer = m_GroundData.AttackCooldown;
@@ -367,14 +293,6 @@ public class BasicEnemyAI : EnemyBase
         m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, clampedFallY);
     }
 
-    protected virtual void Flip()
-    {
-        m_IsFacingRight = !m_IsFacingRight;
-        Vector3 localScale = transform.localScale;
-        localScale.x *= -1f;
-        transform.localScale = localScale;
-    }
-
     // ==========================================
     // [Module: Death Animation & Pooling]
     // ==========================================
@@ -392,11 +310,6 @@ public class BasicEnemyAI : EnemyBase
         {
             this.ReturnToPool();
         }
-    }
-
-    public void DeathComplete()
-    {
-        this.ReturnToPool();
     }
 
 #if UNITY_EDITOR
