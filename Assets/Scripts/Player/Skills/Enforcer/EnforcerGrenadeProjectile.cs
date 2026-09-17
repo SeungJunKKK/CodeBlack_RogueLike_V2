@@ -1,10 +1,13 @@
 ﻿using UnityEngine;
+using Player.Components;
 
 public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
 {
     private Rigidbody2D m_Rb;
     private Animator m_Anim;
     private PooledObject m_PooledObj;
+
+    private PlayerCombat m_Combat;
 
     private float m_Damage;
     private bool m_IsExploded = false;

@@ -35,16 +35,12 @@ namespace Player.Commando
             m_CurrentShotCount++;
             Vector2 shootDirection;
             Vector2 shootOrigin;
-
             if (m_IsSingleMode)
             {
                 shootDirection = m_Player.transform.right;
                 bool isShootingRight = shootDirection.x > 0;
                 m_Player.SpawnDustEffect(isShootingRight, EDustType.Recoil);
-
-                shootOrigin = m_Player.MuzzlePos != null
-                              ? (Vector2)m_Player.MuzzlePos.position
-                              : (Vector2)m_Player.transform.position + new Vector2(shootDirection.x * 0.5f, 0.2f);
+                shootOrigin = m_Player.Combat.GetShootOrigin(shootDirection);
             }
             else
             {
@@ -52,7 +48,6 @@ namespace Player.Commando
                 shootDirection = new Vector2(dir, 0f);
                 bool isShootingRight = shootDirection.x > 0;
                 m_Player.SpawnDustEffect(isShootingRight, EDustType.Recoil);
-
                 if (m_Player.MuzzlePos != null)
                 {
                     Vector3 localPos = m_Player.MuzzlePos.localPosition;
@@ -65,58 +60,23 @@ namespace Player.Commando
                 }
             }
 
-            float attackRange = 30f;
-            int hitLayerMask = LayerMask.GetMask("Enemy", "FlyingEnemy", "Ground", "OneWayGround", "Wall", "Default");
-            RaycastHit2D[] hits = Physics2D.RaycastAll(shootOrigin, shootDirection, attackRange, hitLayerMask);
-            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            var roll = m_Player.Combat.RollDamage(0.6f);
+            RaycastHit2D[] hits = m_Player.Combat.RaycastHitScan(shootOrigin, shootDirection, 30f);
 
             bool hitSomething = false;
-            bool isCrit = m_Player.Stats.RollCriticalHit();
-            float baseDamage = m_Player.Stats.Damage.Value * 0.6f; // 데미지 배수
-            float finalDamage = isCrit ? baseDamage * m_Player.Stats.CritDamage.Value : baseDamage;
-
             foreach (RaycastHit2D hit in hits)
             {
-                int hitLayer = hit.collider.gameObject.layer;
-
-                if (hitLayer == LayerMask.NameToLayer("Ground") || hitLayer == LayerMask.NameToLayer("Wall") ||
-                    hitLayer == LayerMask.NameToLayer("Default") || hitLayer == LayerMask.NameToLayer("OneWayGround"))
-                {
-                    break;
-                }
-
                 IDamageable damageable = hit.collider.GetComponent<IDamageable>();
                 if (damageable != null)
                 {
-                    DamageInfo info = new DamageInfo
-                    {
-                        Amount = finalDamage,
-                        HitPoint = hit.point,
-                        HitDirection = shootDirection,
-                        KnockbackForce = 0.5f, // 넉백 수치
-                        Attacker = m_Player.gameObject,
-                        IsCrit = isCrit,
-                        CanProc = true
-                    };
-
-                    damageable.TakeDamage(info);
+                    DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, hit.point, shootDirection, 0.5f);
+                    m_Player.Combat.ApplyDamage(damageable, info, hit.collider.gameObject);
                     hitSomething = true;
-
-                    if (info.CanProc)
-                    {
-                        m_Player.OnEnemyHit(hit.collider.gameObject, finalDamage);
-                    }
-
                 }
             }
-            if (hitSomething)
-            {
-                m_Player.TriggerHitFeedback(shootDirection, 0.4f, 0f);
-            }
-            else
-            {
-                m_Player.TriggerHitFeedback(shootDirection, 0.2f, 0f);
-            }
+
+            if (hitSomething) m_Player.TriggerHitFeedback(shootDirection, 0.4f, 0f);
+            else m_Player.TriggerHitFeedback(shootDirection, 0.2f, 0f);
             m_Player.PlayAddressableSFX(m_Player.V_SFXAddress);
         }
     }
