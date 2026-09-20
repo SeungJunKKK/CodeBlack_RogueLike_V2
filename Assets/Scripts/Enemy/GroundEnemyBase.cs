@@ -8,6 +8,7 @@ public abstract class GroundEnemyBase : EnemyBase
     protected GroundSensor m_Sensor;
 
     // state
+    protected Transform m_Target;
     protected bool m_IsFacingRight = true;
     protected bool m_IsSpawnFinished = false;
     protected int m_Direction;
@@ -21,6 +22,9 @@ public abstract class GroundEnemyBase : EnemyBase
     protected bool m_IsWallAhead = false;
     protected bool m_IsGroundAhead = true;
     protected bool m_IsWallTooHigh = false;
+
+    // movement
+    protected float m_DesiredVelocityX = 0f;
 
     public override void MakeElite(EliteBuff buff)
     {
@@ -42,10 +46,36 @@ public abstract class GroundEnemyBase : EnemyBase
         }
     }
 
+    public override void SetTarget(Transform target)
+    {
+        m_Target = target;
+    }
+
     public void DeathComplete()
     {
         this.ReturnToPool();
     }
+
+    protected void Update()
+    {
+        if (!m_IsSpawnFinished || m_Target == null || m_CurrentHp <= 0f)
+        {
+            return;
+        }
+
+        m_DesiredVelocityX = 0f;
+
+        UpdateTargetInfo();
+        UpdateSensors();
+        UpdateCombat();
+
+        StateMachine();
+        ApplyMovement();
+    }
+
+    protected abstract void UpdateTargetInfo();
+    protected abstract void StateMachine();
+    protected abstract void ApplyMovement();
 
     protected void ResetPhysics()
     {

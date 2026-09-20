@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public enum ERockGolemState
@@ -26,8 +27,6 @@ public class RockGolemAI : GroundEnemyBase
     // --- Components & Internal States ---
     private SeparationSolver m_separation;
     private BoxCollider2D m_Collider;
-
-    private Transform m_Target;
     private float m_LastJumpTime = 0f;
 
     // --- Target Info ---
@@ -35,7 +34,6 @@ public class RockGolemAI : GroundEnemyBase
 
     // --- FSM & Movement ---
     private ERockGolemState m_CurrentState = ERockGolemState.None;
-    private float m_DesiredVelocityX = 0f;
 
     private void Awake()
     {
@@ -106,23 +104,7 @@ public class RockGolemAI : GroundEnemyBase
 
         ChangeState(ERockGolemState.Chase);
     }
-
-    private void Update()
-    {
-        if (!m_IsSpawnFinished || m_Target == null || m_CurrentHp <= 0f) return;
-
-
-        m_DesiredVelocityX = 0f;
-
-        UpdateTargetInfo();
-        UpdateSensors();
-        UpdateCombat();
-
-        StateMachine();
-        ApplyMovement();
-    }
-
-    private void UpdateTargetInfo()
+    protected override void UpdateTargetInfo()
     {
         m_Direction = m_Target.position.x > transform.position.x ? 1 : -1;
     }
@@ -170,7 +152,7 @@ public class RockGolemAI : GroundEnemyBase
         }
     }
 
-    private void StateMachine()
+    protected override void StateMachine()
     {
         if (m_CurrentState != ERockGolemState.Attack)
         {
@@ -301,7 +283,7 @@ public class RockGolemAI : GroundEnemyBase
         ChangeState(ERockGolemState.Chase);
     }
 
-    private void ApplyMovement()
+    protected override void ApplyMovement()
     {
         float separationX = 0f;
 

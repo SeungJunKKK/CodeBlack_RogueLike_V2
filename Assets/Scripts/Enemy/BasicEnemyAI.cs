@@ -11,9 +11,6 @@ public enum EnemyState
 [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
 public class BasicEnemyAI : GroundEnemyBase
 {
-    [Header("Target Setting")]
-    public Transform Player;
-
     [SerializeField] private LayerMask m_GroundLayer;
     [SerializeField] private LayerMask m_EnemyLayer;
 
@@ -31,7 +28,6 @@ public class BasicEnemyAI : GroundEnemyBase
     // --- FSM & Movement ---
     protected EnemyState m_CurrentState = EnemyState.None;
     protected float m_StateTimer = 0f;
-    protected float m_DesiredVelocityX = 0f;
 
     protected virtual void Awake()
     {
@@ -43,11 +39,6 @@ public class BasicEnemyAI : GroundEnemyBase
 
         m_Separation = new SeparationSolver(transform, m_EnemyLayer);
         m_Sensor = new GroundSensor(m_Collider, m_GroundLayer);
-    }
-
-    public override void SetTarget(Transform target)
-    {
-        Player = target;
     }
 
     public override void OnSpawn()
@@ -120,27 +111,11 @@ public class BasicEnemyAI : GroundEnemyBase
         }
     }
 
-    private void Update()
+    protected override void UpdateTargetInfo()
     {
-        if (!m_IsSpawnFinished || Player == null || m_CurrentHp <= 0f)
-        {
-            return;
-        }
-        m_DesiredVelocityX = 0f;
+        m_DistanceToPlayer = Vector2.Distance(transform.position, m_Target.position);
 
-        UpdateTargetInfo();
-        UpdateSensors();
-        UpdateCombat();
-
-        StateMachine();
-        ApplyMovement();
-    }
-
-    protected virtual void UpdateTargetInfo()
-    {
-        m_DistanceToPlayer = Vector2.Distance(transform.position, Player.position);
-
-        float xDiff = Player.position.x - transform.position.x;
+        float xDiff = m_Target.position.x - transform.position.x;
 
         if (Mathf.Abs(xDiff) <= 0.1f)
         {
@@ -168,13 +143,8 @@ public class BasicEnemyAI : GroundEnemyBase
     // ==========================================
     // [Module: FSM (Behavior Management)]
     // ==========================================
-    protected virtual void StateMachine()
+    protected override void StateMachine()
     {
-        //if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
-        //{
-        //    Flip();
-        //}
-
         if (m_CurrentState != EnemyState.Attack)
         {
             if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
@@ -240,14 +210,14 @@ public class BasicEnemyAI : GroundEnemyBase
 
     public void TriggerAttack()
     {
-        if (Player != null && m_DistanceToPlayer <= m_GroundData.AttackRange)
+        if (m_Target != null && m_DistanceToPlayer <= m_GroundData.AttackRange)
         {
-            if (Player.TryGetComponent(out IDamageable targetDamageable))
+            if (m_Target.TryGetComponent(out IDamageable targetDamageable))
             {
                 DamageInfo info = new DamageInfo
                 {
                     Amount = m_Damage,
-                    HitPoint = Player.position,
+                    HitPoint = m_Target.position,
                     HitDirection = new Vector2(m_Direction, 0f),
                     KnockbackForce = 0f,
                     Attacker = gameObject,
@@ -281,7 +251,7 @@ public class BasicEnemyAI : GroundEnemyBase
     /// <summary>
     /// 최대 낙하 속도 -20f를 적용하고, 목표 속도와 현재 속도를 기반으로 가속도를 적용하여 이동을 처리합니다.
     /// </summary>
-    protected virtual void ApplyMovement()
+    protected override void ApplyMovement()
     {
         float separationX = m_Separation.SolveHorizontal(m_GroundData);
         float finalTargetVelocityX = m_DesiredVelocityX + separationX;
