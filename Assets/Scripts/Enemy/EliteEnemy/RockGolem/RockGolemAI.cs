@@ -18,6 +18,8 @@ public class RockGolemAI : GroundEnemyBase
     [SerializeField] private GameObject m_EliteShockwavePrefab;
 
     protected override float SensorSkin => 0.1f;
+    protected override bool IsAttacking => m_CurrentState == ERockGolemState.Attack;
+    protected override bool ShouldApplySeparation => !IsAttacking;
 
     // --- Target Info ---
     private int m_LockedAttackDirection;
@@ -89,14 +91,6 @@ public class RockGolemAI : GroundEnemyBase
 
     protected override void StateMachine()
     {
-        if (m_CurrentState != ERockGolemState.Attack)
-        {
-            if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
-            {
-                Flip();
-            }
-        }
-
         switch (m_CurrentState)
         {
             case ERockGolemState.None:
@@ -199,23 +193,6 @@ public class RockGolemAI : GroundEnemyBase
 
         m_AttackCooldownTimer = m_GroundData.AttackCooldown;
         ChangeState(ERockGolemState.Chase);
-    }
-
-    protected override void ApplyMovement()
-    {
-        float separationX = 0f;
-
-        if (m_CurrentState != ERockGolemState.Attack)
-        {
-            separationX = m_Separation.SolveHorizontal(m_GroundData);
-        }
-
-        float finalTargetVelocityX = m_DesiredVelocityX + separationX;
-
-        float currentVelocityX = m_Rigidbody.linearVelocity.x;
-        float smoothedVelocityX = Mathf.MoveTowards(currentVelocityX, finalTargetVelocityX, m_GroundData.Acceleration * Time.deltaTime);
-
-        m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, m_Rigidbody.linearVelocity.y);
     }
 
     protected override void Die()

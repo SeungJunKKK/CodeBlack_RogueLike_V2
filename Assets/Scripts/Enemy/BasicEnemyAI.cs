@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum EnemyState
+public enum EEnemyState
 {
     None,
     Chase,
@@ -16,24 +16,26 @@ public class BasicEnemyAI : GroundEnemyBase
     protected bool m_IsAlignedVertically = false;
 
     // --- FSM & Movement ---
-    protected EnemyState m_CurrentState = EnemyState.None;
+    protected EEnemyState m_CurrentState = EEnemyState.None;
     protected float m_StateTimer = 0f;
+
+    protected override bool IsAttacking => m_CurrentState == EEnemyState.Attack;
 
     protected override void ResetState()
     {
         base.ResetState();
 
-        m_CurrentState = EnemyState.None;
+        m_CurrentState = EEnemyState.None;
         m_StateTimer = 0f;
     }
 
     protected override void OnSpawnFinished()
     {
-        m_CurrentState = EnemyState.None;
-        ChangeState(EnemyState.Chase);
+        m_CurrentState = EEnemyState.None;
+        ChangeState(EEnemyState.Chase);
     }
 
-    protected virtual void ChangeState(EnemyState newState)
+    protected virtual void ChangeState(EEnemyState newState)
     {
         if (m_CurrentState == newState)
         {
@@ -45,10 +47,10 @@ public class BasicEnemyAI : GroundEnemyBase
 
         switch (newState)
         {
-            case EnemyState.None:
-            case EnemyState.Chase:
+            case EEnemyState.None:
+            case EEnemyState.Chase:
                 break;
-            case EnemyState.Attack:
+            case EEnemyState.Attack:
                 if (m_Animator != null)
                 {
                     m_Animator.SetTrigger("Attack");
@@ -86,27 +88,16 @@ public class BasicEnemyAI : GroundEnemyBase
         return m_DistanceToPlayer <= m_GroundData.AttackRange && m_AttackCooldownTimer <= 0f && m_IsGrounded;
     }
 
-    // ==========================================
-    // [Module: FSM (Behavior Management)]
-    // ==========================================
     protected override void StateMachine()
     {
-        if (m_CurrentState != EnemyState.Attack)
-        {
-            if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
-            {
-                Flip();
-            }
-        }
-
         switch (m_CurrentState)
         {
-            case EnemyState.None:
+            case EEnemyState.None:
                 break;
-            case EnemyState.Chase:
+            case EEnemyState.Chase:
                 UpdateChase();
                 break;
-            case EnemyState.Attack:
+            case EEnemyState.Attack:
                 UpdateAttack();
                 break;
             default:
@@ -118,7 +109,7 @@ public class BasicEnemyAI : GroundEnemyBase
     {
         if (CanAttack())
         {
-            ChangeState(EnemyState.Attack);
+            ChangeState(EEnemyState.Attack);
             return;
         }
 
@@ -178,22 +169,7 @@ public class BasicEnemyAI : GroundEnemyBase
     public void FinishAttack()
     {
         m_AttackCooldownTimer = m_GroundData.AttackCooldown;
-        ChangeState(EnemyState.Chase);
-    }
-
-    /// <summary>
-    /// 최대 낙하 속도 -20f를 적용하고, 목표 속도와 현재 속도를 기반으로 가속도를 적용하여 이동을 처리합니다.
-    /// </summary>
-    protected override void ApplyMovement()
-    {
-        float separationX = m_Separation.SolveHorizontal(m_GroundData);
-        float finalTargetVelocityX = m_DesiredVelocityX + separationX;
-
-        float currentVelocityX = m_Rigidbody.linearVelocity.x;
-        float smoothedVelocityX = Mathf.MoveTowards(currentVelocityX, finalTargetVelocityX, m_GroundData.Acceleration * Time.deltaTime);
-
-        float clampedFallY = Mathf.Max(m_Rigidbody.linearVelocity.y, -20f);
-        m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, clampedFallY);
+        ChangeState(EEnemyState.Chase);
     }
 
 #if UNITY_EDITOR

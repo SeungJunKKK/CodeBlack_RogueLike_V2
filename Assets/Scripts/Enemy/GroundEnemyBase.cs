@@ -14,6 +14,21 @@ public abstract class GroundEnemyBase : EnemyBase
     /// </summary>
     protected virtual float SensorSkin => 0f;
 
+    /// <summary>
+    /// 공격 모션 중인지. 공격 중에는 flip 시도X
+    /// </summary>
+    protected abstract bool IsAttacking {get;}
+
+    /// <summary>
+    /// 이동할 때 주변 몬스터와 밀어내기를 적용할 지
+    /// </summary>
+    protected virtual bool ShouldApplySeparation => true;
+
+    /// <summary>
+    /// 최대 낙하 속도
+    /// </summary>
+    protected virtual float MaxFallSpeed => 20f;
+
     // components
     protected GroundEnemyDataSO m_GroundData;
     protected Animator m_Animator;
@@ -126,15 +141,14 @@ public abstract class GroundEnemyBase : EnemyBase
         UpdateSensors();
         UpdateCombat();
 
+        FaceTarget();
         StateMachine();
         ApplyMovement();
     }
 
     protected abstract void UpdateTargetInfo();
     protected abstract void StateMachine();
-    protected abstract void ApplyMovement();
     protected abstract void OnSpawnFinished();
-
     protected void ResetPhysics()
     {
         m_Rigidbody.linearVelocity = Vector2.zero;
@@ -225,9 +239,44 @@ public abstract class GroundEnemyBase : EnemyBase
         }
     }
 
+    /// <summary>
+    /// 목표 속도에 밀어내기를 더하고, 가속도로 부드럽게 맞춘 뒤 낙하 속도 제한
+    /// </summary>
+    protected void ApplyMovement()
+    {
+        float separationX = ShouldApplySeparation
+                ? m_Separation.SolveHorizontal(m_GroundData)
+                : 0f;
+        
+        float finalTargetVelocityX = m_DesiredVelocityX + separationX;
+
+        float currentVelocityX = m_Rigidbody.linearVelocity.x;
+        float smoothedVelocityX = Mathf.MoveTowards(
+                                                    currentVelocityX,
+                                                    finalTargetVelocityX,
+                                                    m_GroundData.Acceleration * Time.deltaTime
+                                                    );
+        
+        float clampedFallY = Mathf.Max(m_Rigidbody.linearVelocity.y, -MaxFallSpeed);
+        m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, clampedFallY);
+    }
+
     private float GetMaxJumpHeight()
     {
         float v = m_GroundData.JumpForce / m_Rigidbody.mass;
         return (v * v) / (2f * Mathf.Abs(Physics2D.gravity.y) * m_Rigidbody.gravityScale);
+    }
+
+    private void FaceTarget()
+    {
+        if (IsAttacking)
+        {
+            return;
+        }
+
+        if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
+        {
+            Flip();
+        }
     }
 }
