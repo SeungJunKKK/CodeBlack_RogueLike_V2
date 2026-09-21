@@ -9,7 +9,7 @@ public enum ERockGolemState
 }
 
 [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
-public class RockGolemAI : EnemyBase
+public class RockGolemAI : GroundEnemyBase
 {
     [Header("Rock Golem Unique Setting")]
     [SerializeField] private Transform m_ShockwaveSpawnPos;
@@ -17,180 +17,32 @@ public class RockGolemAI : EnemyBase
 
     [SerializeField] private GameObject m_EliteShockwavePrefab;
 
-
-    [Header("Layer Setting")]
-    [SerializeField] private LayerMask m_GroundLayer;
-    [SerializeField] private LayerMask m_EnemyLayer;
-
-    protected GroundEnemyDataSO m_GroundData;
-
-    // --- Components & Internal States ---
-    private SeparationSolver m_separation;
-    private BoxCollider2D m_Collider;
-    private Animator m_Animator;
-
-    private Transform m_Target;
-    private bool m_IsFacingRight = true;
-    private bool m_IsSpawnFinished = false;
-
-    private float m_Damage;
-    private float m_AttackCooldownTimer = 0f;
-    private float m_LastJumpTime = 0f;
-
-    // --- Sensor Data ---
-    private GroundSensor m_Sensor;
-    private bool m_IsGrounded = true;
-    private bool m_IsWallAhead = false;
-    private bool m_IsGroundAhead = true;
-    private bool m_IsWallTooHigh = false;
+    protected override float SensorSkin => 0.1f;
+    protected override bool IsAttacking => m_CurrentState == ERockGolemState.Attack;
+    protected override bool ShouldApplySeparation => !IsAttacking;
 
     // --- Target Info ---
-    private int m_Direction;
     private int m_LockedAttackDirection;
 
     // --- FSM & Movement ---
     private ERockGolemState m_CurrentState = ERockGolemState.None;
-    private float m_DesiredVelocityX = 0f;
 
-    private void Awake()
+    protected override void ResetState()
     {
-        m_Rigidbody = GetComponent<Rigidbody2D>();
-        m_Collider = GetComponent<BoxCollider2D>();
-        m_Animator = GetComponent<Animator>();
-
-        m_GroundData = m_Data as GroundEnemyDataSO;
-
-        m_separation = new SeparationSolver(transform, m_EnemyLayer);
-        m_Sensor = new GroundSensor(m_Collider, m_GroundLayer, 0.1f);
-    }
-
-    public override void SetTarget(Transform target)
-    {
-        m_Target = target;
-    }
-
-    public override void OnSpawn()
-    {
-        base.OnSpawn();
-        m_GroundData ??= m_Data as GroundEnemyDataSO;
-
-
-        var difficulty = DifficultyManager.Instance;
-        m_Damage = difficulty != null ? m_GroundData.BaseDamage * difficulty.Coefficient : m_GroundData.BaseDamage;
-        
-
-        ResetState();
-        ResetPhysics();
-
-        m_IsSpawnFinished = false;
-
-        if (m_Animator != null)
-        {
-            m_Animator.Rebind();
-            m_Animator.Update(0f);
-            m_Animator.Play("Spawn", -1, 0f);
-        }
-        else
-        {
-            SpawnComplete();
-        }
-    }
-
-
-    private void ResetState()
-    {
-        gameObject.layer = LayerMask.NameToLayer("Enemy");
-
-        m_IsFacingRight = true;
-        m_IsGrounded = true;
-        m_AttackCooldownTimer = 0f;
-
-        Vector3 localScale = transform.localScale;
-        localScale.x = Mathf.Abs(localScale.x);
-        transform.localScale = localScale;
+        base.ResetState();
 
         m_CurrentState = ERockGolemState.None;
     }
 
-    private void ResetPhysics()
-    {
-        m_Rigidbody.linearVelocity = Vector2.zero;
-        m_Rigidbody.angularVelocity = 0f;
-        m_Rigidbody.rotation = 0f;
-    }
-
-    public override void OnDespawn()
-    {
-        base.OnDespawn();
-
-        m_IsSpawnFinished = false;
-        m_Rigidbody.linearVelocity = Vector2.zero;
-
-        if (m_Animator != null)
-        {
-            m_Animator.Rebind();
-            m_Animator.Update(0f);
-        }
-    }
-
-    public void SpawnComplete()
-    {
-        //Debug.Log("[RockGolem] SpawnComplete 호출됨");
-
-        m_IsSpawnFinished = true;
-        m_CurrentState = ERockGolemState.None;
-
-        ChangeState(ERockGolemState.Chase);
-    }
-
-    private void Update()
-    {
-        if (!m_IsSpawnFinished || m_Target == null || m_CurrentHp <= 0f) return;
-
-
-        m_DesiredVelocityX = 0f;
-
-        UpdateTargetInfo();
-        UpdateSensors();
-        UpdateCombat();
-
-        StateMachine();
-        ApplyMovement();
-    }
-
-    private void UpdateTargetInfo()
+    protected override void UpdateTargetInfo()
     {
         m_Direction = m_Target.position.x > transform.position.x ? 1 : -1;
     }
 
-    private void UpdateSensors()
+    protected override void OnSpawnFinished()
     {
-        m_Sensor.Tick(m_Direction, m_GroundData, GetMaxJumpHeight());
-
-        m_IsGrounded = m_Sensor.IsGrounded;
-        m_IsGroundAhead = m_Sensor.IsGroundAhead;
-        m_IsWallAhead = m_Sensor.IsWallAhead;
-        m_IsWallTooHigh = m_Sensor.IsWallTooHigh;
-
-        if (m_Animator != null)
-        {
-            m_Animator.SetFloat("Speed", Mathf.Abs(m_Rigidbody.linearVelocity.x));
-            m_Animator.SetBool("IsGrounded", m_IsGrounded);
-        }
-    }
-
-    private float GetMaxJumpHeight()
-    {
-        float v = m_GroundData.JumpForce / m_Rigidbody.mass;
-        return (v * v) / (2f * Mathf.Abs(Physics2D.gravity.y) * m_Rigidbody.gravityScale);
-    }
-
-    private void UpdateCombat()
-    {
-        if (m_AttackCooldownTimer > 0f)
-        {
-            m_AttackCooldownTimer -= Time.deltaTime;
-        }
+        m_CurrentState = ERockGolemState.None;
+        ChangeState(ERockGolemState.Chase);
     }
 
     private bool CanAttack()
@@ -237,16 +89,8 @@ public class RockGolemAI : EnemyBase
         }
     }
 
-    private void StateMachine()
+    protected override void StateMachine()
     {
-        if (m_CurrentState != ERockGolemState.Attack)
-        {
-            if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
-            {
-                Flip();
-            }
-        }
-
         switch (m_CurrentState)
         {
             case ERockGolemState.None:
@@ -288,23 +132,6 @@ public class RockGolemAI : EnemyBase
         }
 
         m_DesiredVelocityX = m_Direction * m_GroundData.MoveSpeed;
-    }
-
-    private void JumpIfNeeded()
-    {
-        if (Time.time - m_LastJumpTime >= m_GroundData.JumpCooldown && m_IsGrounded)
-        {
-            m_LastJumpTime = Time.time;
-            m_IsGrounded = false;
-
-             if (m_Animator != null)
-            {
-                m_Animator.SetTrigger("Jump");
-            }
-
-            m_Rigidbody.linearVelocity = new Vector2(m_Rigidbody.linearVelocity.x, 0f);
-            m_Rigidbody.AddForce(Vector2.up * m_GroundData.JumpForce, ForceMode2D.Impulse);
-        }
     }
 
     private void UpdateAttack()
@@ -368,61 +195,10 @@ public class RockGolemAI : EnemyBase
         ChangeState(ERockGolemState.Chase);
     }
 
-    public override void MakeElite(EliteBuff buff)
-    {
-        base.MakeElite(buff);
-        m_Damage *= buff.DamageMultiplier;
-    }
-
-    private void ApplyMovement()
-    {
-        float separationX = 0f;
-
-        if (m_CurrentState != ERockGolemState.Attack)
-        {
-            separationX = m_separation.SolveHorizontal(m_GroundData);
-        }
-
-        float finalTargetVelocityX = m_DesiredVelocityX + separationX;
-
-        float currentVelocityX = m_Rigidbody.linearVelocity.x;
-        float smoothedVelocityX = Mathf.MoveTowards(currentVelocityX, finalTargetVelocityX, m_GroundData.Acceleration * Time.deltaTime);
-
-        m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, m_Rigidbody.linearVelocity.y);
-    }
-
-    private void Flip()
-    {
-        m_IsFacingRight = !m_IsFacingRight;
-        Vector3 localScale = transform.localScale;
-        localScale.x *= -1f;
-        transform.localScale = localScale;
-    }
-
     protected override void Die()
     {
         m_CurrentState = ERockGolemState.None;
-        m_IsSpawnFinished = false;
-        m_DesiredVelocityX = 0f;
-
         base.Die();
-
-        gameObject.layer = LayerMask.NameToLayer("DeadEnemy");
-        m_Rigidbody.linearVelocity = Vector2.zero;
-
-        if (m_Animator != null)
-        {
-            m_Animator.SetTrigger("Death");
-        }
-        else
-        {
-            this.ReturnToPool();
-        }
-    }
-
-    public void DeathComplete()
-    {
-        this.ReturnToPool();
     }
 
 #if UNITY_EDITOR

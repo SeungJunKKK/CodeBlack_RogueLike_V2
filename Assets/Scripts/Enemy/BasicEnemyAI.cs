@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum EnemyState
+public enum EEnemyState
 {
     None,
     Chase,
@@ -9,138 +9,48 @@ public enum EnemyState
 }
 
 [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
-public class BasicEnemyAI : EnemyBase
+public class BasicEnemyAI : GroundEnemyBase
 {
-    [Header("Target Setting")]
-    public Transform Player;
-
-    [SerializeField] private LayerMask m_GroundLayer;
-    [SerializeField] private LayerMask m_EnemyLayer;
-
-    protected float m_Damage;
-    protected GroundEnemyDataSO m_GroundData;
-
-    private SeparationSolver m_Separation;
-
-    protected BoxCollider2D m_Collider;
-    protected Animator m_Animator;
-    protected bool m_IsFacingRight = true;
-
-    // --- Sensor Data ---
-    private GroundSensor m_Sensor;
-    protected bool m_IsGrounded = true;
-    protected bool m_IsWallAhead = false;
-    protected bool m_IsGroundAhead = true;
-    protected bool m_IsWallTooHigh = false;
-
     // --- Target Info ---
     protected float m_DistanceToPlayer;
-    protected int m_Direction;
     protected bool m_IsAlignedVertically = false;
 
-    // --- Combat Timer ---
-    protected float m_AttackCooldownTimer = 0f;
-    protected float m_LastJumpTime;
-
     // --- FSM & Movement ---
-    protected EnemyState m_CurrentState = EnemyState.None;
+    protected EEnemyState m_CurrentState = EEnemyState.None;
     protected float m_StateTimer = 0f;
-    protected float m_DesiredVelocityX = 0f;
-    protected bool m_IsSpawnFinished = false;
 
-    protected virtual void Awake()
+    protected override bool IsAttacking => m_CurrentState == EEnemyState.Attack;
+
+    protected override void ResetState()
     {
-        m_Rigidbody = GetComponent<Rigidbody2D>();
-        m_Collider = GetComponent<BoxCollider2D>();
-        m_Animator = GetComponent<Animator>();
+        base.ResetState();
 
-        m_GroundData = m_Data as GroundEnemyDataSO;
-
-        m_Separation = new SeparationSolver(transform, m_EnemyLayer);
-        m_Sensor = new GroundSensor(m_Collider, m_GroundLayer);
-    }
-
-    public override void SetTarget(Transform target)
-    {
-        Player = target;
-    }
-
-    public override void OnSpawn()
-    {
-        base.OnSpawn();
-        m_GroundData ??= m_Data as GroundEnemyDataSO;
-        var difficulty = DifficultyManager.Instance;
-
-        m_Damage = difficulty != null
-                   ? m_GroundData.BaseDamage * difficulty.Coefficient
-                   : m_GroundData.BaseDamage;
-
-        ResetState();
-        ResetPhysics();
-
-        m_IsSpawnFinished = false;
-
-        if (m_Animator != null)
-        {
-            m_Animator.Rebind();
-            m_Animator.Update(0f);
-            m_Animator.Play("Spawn", -1, 0f);
-        }
-    }
-
-    protected virtual void ResetState()
-    {
-        gameObject.layer = LayerMask.NameToLayer("Enemy");
-
-        m_IsFacingRight = true;
-        m_IsGrounded = true;
-        m_LastJumpTime = 0f;
-        m_AttackCooldownTimer = 0f;
-
-        transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
-
-        m_CurrentState = EnemyState.None;
+        m_CurrentState = EEnemyState.None;
         m_StateTimer = 0f;
     }
 
-    protected virtual void ResetPhysics()
+    protected override void OnSpawnFinished()
     {
-        m_Rigidbody.linearVelocity = Vector2.zero;
-        m_Rigidbody.angularVelocity = 0f;
-        m_Rigidbody.rotation = 0f;
+        m_CurrentState = EEnemyState.None;
+        ChangeState(EEnemyState.Chase);
     }
 
-    public override void OnDespawn()
-    {
-        base.OnDespawn();
-
-        m_IsSpawnFinished = false;
-        m_Rigidbody.linearVelocity = Vector2.zero;
-
-        if (m_Animator != null)
-        {
-            m_Animator.Rebind();
-            m_Animator.Update(0f);
-        }
-    }
-
-    protected virtual void ChangeState(EnemyState newState)
+    protected virtual void ChangeState(EEnemyState newState)
     {
         if (m_CurrentState == newState)
         {
             return;
         }
 
-
         m_CurrentState = newState;
         m_StateTimer = 0f;
 
         switch (newState)
         {
-            case EnemyState.None:
-            case EnemyState.Chase:
+            case EEnemyState.None:
+            case EEnemyState.Chase:
                 break;
-            case EnemyState.Attack:
+            case EEnemyState.Attack:
                 if (m_Animator != null)
                 {
                     m_Animator.SetTrigger("Attack");
@@ -156,27 +66,11 @@ public class BasicEnemyAI : EnemyBase
         }
     }
 
-    private void Update()
+    protected override void UpdateTargetInfo()
     {
-        if (!m_IsSpawnFinished || Player == null || m_CurrentHp <= 0f)
-        {
-            return;
-        }
-        m_DesiredVelocityX = 0f;
+        m_DistanceToPlayer = Vector2.Distance(transform.position, m_Target.position);
 
-        UpdateTargetInfo();
-        UpdateSensors();
-        UpdateCombat();
-
-        StateMachine();
-        ApplyMovement();
-    }
-
-    protected virtual void UpdateTargetInfo()
-    {
-        m_DistanceToPlayer = Vector2.Distance(transform.position, Player.position);
-
-        float xDiff = Player.position.x - transform.position.x;
+        float xDiff = m_Target.position.x - transform.position.x;
 
         if (Mathf.Abs(xDiff) <= 0.1f)
         {
@@ -189,80 +83,21 @@ public class BasicEnemyAI : EnemyBase
         }
     }
 
-    protected virtual void UpdateSensors()
-    {
-        m_Sensor.Tick(m_Direction, m_GroundData, GetMaxJumpHeight());
-
-        m_IsGrounded = m_Sensor.IsGrounded;
-        m_IsGroundAhead = m_Sensor.IsGroundAhead;
-        m_IsWallAhead = m_Sensor.IsWallAhead;
-        m_IsWallTooHigh = m_Sensor.IsWallTooHigh;
-
-        if (m_Animator != null)
-        {
-            m_Animator.SetFloat("Speed", Mathf.Abs(m_Rigidbody.linearVelocity.x));
-            m_Animator.SetBool("IsGrounded", m_IsGrounded);
-        }
-    }
-
-    private float GetMaxJumpHeight()
-    {
-        float v = m_GroundData.JumpForce / m_Rigidbody.mass;
-        return (v * v) / (2f * Mathf.Abs(Physics2D.gravity.y) * m_Rigidbody.gravityScale);
-    }
-
-    protected virtual void UpdateCombat()
-    {
-        if (m_AttackCooldownTimer > 0f)
-        {
-            m_AttackCooldownTimer -= Time.deltaTime;
-        }
-    }
-
-    public override void MakeElite(EliteBuff buff)
-    {
-        base.MakeElite(buff);
-        m_Damage *= buff.DamageMultiplier;
-    }
-
-    public void SpawnComplete()
-    {
-        m_IsSpawnFinished = true;
-        m_CurrentState = EnemyState.None;
-        ChangeState(EnemyState.Chase);
-    }
-
     protected virtual bool CanAttack()
     {
         return m_DistanceToPlayer <= m_GroundData.AttackRange && m_AttackCooldownTimer <= 0f && m_IsGrounded;
     }
 
-    // ==========================================
-    // [Module: FSM (Behavior Management)]
-    // ==========================================
-    protected virtual void StateMachine()
+    protected override void StateMachine()
     {
-        //if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
-        //{
-        //    Flip();
-        //}
-
-        if (m_CurrentState != EnemyState.Attack)
-        {
-            if ((m_Direction == 1 && !m_IsFacingRight) || (m_Direction == -1 && m_IsFacingRight))
-            {
-                Flip();
-            }
-        }
-
         switch (m_CurrentState)
         {
-            case EnemyState.None:
+            case EEnemyState.None:
                 break;
-            case EnemyState.Chase:
+            case EEnemyState.Chase:
                 UpdateChase();
                 break;
-            case EnemyState.Attack:
+            case EEnemyState.Attack:
                 UpdateAttack();
                 break;
             default:
@@ -274,7 +109,7 @@ public class BasicEnemyAI : EnemyBase
     {
         if (CanAttack())
         {
-            ChangeState(EnemyState.Attack);
+            ChangeState(EEnemyState.Attack);
             return;
         }
 
@@ -312,14 +147,14 @@ public class BasicEnemyAI : EnemyBase
 
     public void TriggerAttack()
     {
-        if (Player != null && m_DistanceToPlayer <= m_GroundData.AttackRange)
+        if (m_Target != null && m_DistanceToPlayer <= m_GroundData.AttackRange)
         {
-            if (Player.TryGetComponent(out IDamageable targetDamageable))
+            if (m_Target.TryGetComponent(out IDamageable targetDamageable))
             {
                 DamageInfo info = new DamageInfo
                 {
                     Amount = m_Damage,
-                    HitPoint = Player.position,
+                    HitPoint = m_Target.position,
                     HitDirection = new Vector2(m_Direction, 0f),
                     KnockbackForce = 0f,
                     Attacker = gameObject,
@@ -331,72 +166,10 @@ public class BasicEnemyAI : EnemyBase
         }
     }
 
-
-
     public void FinishAttack()
     {
         m_AttackCooldownTimer = m_GroundData.AttackCooldown;
-        ChangeState(EnemyState.Chase);
-    }
-
-    protected virtual void JumpIfNeeded()
-    {
-        if (Time.time - m_LastJumpTime >= m_GroundData.JumpCooldown)
-        {
-            m_LastJumpTime = Time.time;
-            m_IsGrounded = false;
-            if (m_Animator != null) m_Animator.SetTrigger("Jump");
-
-            m_Rigidbody.linearVelocity = new Vector2(m_Rigidbody.linearVelocity.x, 0f);
-            m_Rigidbody.AddForce(Vector2.up * m_GroundData.JumpForce, ForceMode2D.Impulse);
-        }
-    }
-
-    /// <summary>
-    /// 최대 낙하 속도 -20f를 적용하고, 목표 속도와 현재 속도를 기반으로 가속도를 적용하여 이동을 처리합니다.
-    /// </summary>
-    protected virtual void ApplyMovement()
-    {
-        float separationX = m_Separation.SolveHorizontal(m_GroundData);
-        float finalTargetVelocityX = m_DesiredVelocityX + separationX;
-
-        float currentVelocityX = m_Rigidbody.linearVelocity.x;
-        float smoothedVelocityX = Mathf.MoveTowards(currentVelocityX, finalTargetVelocityX, m_GroundData.Acceleration * Time.deltaTime);
-
-        float clampedFallY = Mathf.Max(m_Rigidbody.linearVelocity.y, -20f);
-        m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, clampedFallY);
-    }
-
-    protected virtual void Flip()
-    {
-        m_IsFacingRight = !m_IsFacingRight;
-        Vector3 localScale = transform.localScale;
-        localScale.x *= -1f;
-        transform.localScale = localScale;
-    }
-
-    // ==========================================
-    // [Module: Death Animation & Pooling]
-    // ==========================================
-    protected override void Die()
-    {
-        base.Die();
-        gameObject.layer = LayerMask.NameToLayer("DeadEnemy");
-        m_Rigidbody.linearVelocity = Vector2.zero;
-
-        if (m_Animator != null)
-        {
-            m_Animator.SetTrigger("Death");
-        }
-        else
-        {
-            this.ReturnToPool();
-        }
-    }
-
-    public void DeathComplete()
-    {
-        this.ReturnToPool();
+        ChangeState(EEnemyState.Chase);
     }
 
 #if UNITY_EDITOR
