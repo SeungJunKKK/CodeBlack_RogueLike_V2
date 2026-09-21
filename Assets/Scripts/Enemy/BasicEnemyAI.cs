@@ -11,72 +11,26 @@ public enum EnemyState
 [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
 public class BasicEnemyAI : GroundEnemyBase
 {
-    [SerializeField] private LayerMask m_GroundLayer;
-    [SerializeField] private LayerMask m_EnemyLayer;
-
-    private SeparationSolver m_Separation;
-
-    protected BoxCollider2D m_Collider;
-
     // --- Target Info ---
     protected float m_DistanceToPlayer;
     protected bool m_IsAlignedVertically = false;
-
-    // --- Combat Timer ---
-    protected float m_LastJumpTime;
 
     // --- FSM & Movement ---
     protected EnemyState m_CurrentState = EnemyState.None;
     protected float m_StateTimer = 0f;
 
-    protected virtual void Awake()
+    protected override void ResetState()
     {
-        m_Rigidbody = GetComponent<Rigidbody2D>();
-        m_Collider = GetComponent<BoxCollider2D>();
-        m_Animator = GetComponent<Animator>();
-
-        m_GroundData = m_Data as GroundEnemyDataSO;
-
-        m_Separation = new SeparationSolver(transform, m_EnemyLayer);
-        m_Sensor = new GroundSensor(m_Collider, m_GroundLayer);
-    }
-
-    public override void OnSpawn()
-    {
-        base.OnSpawn();
-        m_GroundData ??= m_Data as GroundEnemyDataSO;
-        var difficulty = DifficultyManager.Instance;
-
-        m_Damage = difficulty != null
-                   ? m_GroundData.BaseDamage * difficulty.Coefficient
-                   : m_GroundData.BaseDamage;
-
-        ResetState();
-        ResetPhysics();
-
-        m_IsSpawnFinished = false;
-
-        if (m_Animator != null)
-        {
-            m_Animator.Rebind();
-            m_Animator.Update(0f);
-            m_Animator.Play("Spawn", -1, 0f);
-        }
-    }
-
-    protected virtual void ResetState()
-    {
-        gameObject.layer = LayerMask.NameToLayer("Enemy");
-
-        m_IsFacingRight = true;
-        m_IsGrounded = true;
-        m_LastJumpTime = 0f;
-        m_AttackCooldownTimer = 0f;
-
-        transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
+        base.ResetState();
 
         m_CurrentState = EnemyState.None;
         m_StateTimer = 0f;
+    }
+
+    protected override void OnSpawnFinished()
+    {
+        m_CurrentState = EnemyState.None;
+        ChangeState(EnemyState.Chase);
     }
 
     protected virtual void ChangeState(EnemyState newState)
@@ -85,7 +39,6 @@ public class BasicEnemyAI : GroundEnemyBase
         {
             return;
         }
-
 
         m_CurrentState = newState;
         m_StateTimer = 0f;
@@ -126,13 +79,6 @@ public class BasicEnemyAI : GroundEnemyBase
             m_IsAlignedVertically = false;
             m_Direction = xDiff > 0 ? 1 : -1;
         }
-    }
-
-    public void SpawnComplete()
-    {
-        m_IsSpawnFinished = true;
-        m_CurrentState = EnemyState.None;
-        ChangeState(EnemyState.Chase);
     }
 
     protected virtual bool CanAttack()
@@ -235,19 +181,6 @@ public class BasicEnemyAI : GroundEnemyBase
         ChangeState(EnemyState.Chase);
     }
 
-    protected virtual void JumpIfNeeded()
-    {
-        if (Time.time - m_LastJumpTime >= m_GroundData.JumpCooldown)
-        {
-            m_LastJumpTime = Time.time;
-            m_IsGrounded = false;
-            if (m_Animator != null) m_Animator.SetTrigger("Jump");
-
-            m_Rigidbody.linearVelocity = new Vector2(m_Rigidbody.linearVelocity.x, 0f);
-            m_Rigidbody.AddForce(Vector2.up * m_GroundData.JumpForce, ForceMode2D.Impulse);
-        }
-    }
-
     /// <summary>
     /// 최대 낙하 속도 -20f를 적용하고, 목표 속도와 현재 속도를 기반으로 가속도를 적용하여 이동을 처리합니다.
     /// </summary>
@@ -261,25 +194,6 @@ public class BasicEnemyAI : GroundEnemyBase
 
         float clampedFallY = Mathf.Max(m_Rigidbody.linearVelocity.y, -20f);
         m_Rigidbody.linearVelocity = new Vector2(smoothedVelocityX, clampedFallY);
-    }
-
-    // ==========================================
-    // [Module: Death Animation & Pooling]
-    // ==========================================
-    protected override void Die()
-    {
-        base.Die();
-        gameObject.layer = LayerMask.NameToLayer("DeadEnemy");
-        m_Rigidbody.linearVelocity = Vector2.zero;
-
-        if (m_Animator != null)
-        {
-            m_Animator.SetTrigger("Death");
-        }
-        else
-        {
-            this.ReturnToPool();
-        }
     }
 
 #if UNITY_EDITOR
