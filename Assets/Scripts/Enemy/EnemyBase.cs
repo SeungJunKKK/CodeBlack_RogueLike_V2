@@ -153,7 +153,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable, IPoolable
         }
 
         int gold = Mathf.Max(1, (int)(m_Data.BaseGold * DifficultyManager.Instance.GetGoldMultiplier() * m_RewardMultiplier));
-        float exp = DifficultyManager.Instance.GetScaledStat(m_Data.BaseExp, m_Data.ExpPerLevel) * m_RewardMultiplier;
+        float exp = gold; // gold 획득량과 exp는 같은 값
 
         EventBus.Publish(new MonsterDiedEvent
         {
