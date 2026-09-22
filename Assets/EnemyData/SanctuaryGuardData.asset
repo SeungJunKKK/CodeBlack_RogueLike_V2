@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5bfc6304b7f1b047b1bb839cd70ce9a, type: 3}
   m_Name: SanctuaryGuardData
   m_EditorClassIdentifier: Assembly-CSharp::GroundEnemyDataSO
-  EnemyName: SanctuaryGuard
-  BaseHp: 1000
-  HpPerLevel: 14
+  BaseHp: 500
   BaseDamage: 1
+  MoveSpeed: 4
+  AttackRange: 1.5
+  AttackCooldown: 2
   BaseGold: 10
   BaseExp: 6
   ExpPerLevel: 3
@@ -23,14 +24,9 @@ MonoBehaviour:
   AttackSoundAddress: 
   HitSoundAddress: 
   DeathSoundAddress: 
-  MoveSpeed: 4
   Acceleration: 15
   JumpForce: 8
   JumpCooldown: 1
-  AttackRange: 1.5
-  AttackWindup: 0.5
-  AttackCooldown: 2
-  AttackMoveRatio: 0.3
   GroundRayLength: 1.5
   WallRayLength: 0.2
   SeparationRadius: 0.8
