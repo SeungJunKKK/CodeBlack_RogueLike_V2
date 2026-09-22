@@ -19,7 +19,8 @@ public class CheatConsole : MonoBehaviour
                         $"Gold: {GameManager.Instance.Gold}\n" +
                         $"Level: {DifficultyManager.Instance.Level} (계수 {DifficultyManager.Instance.Coefficient:F2})\n" +
                         $"경과: {DifficultyManager.Instance.ElapsedSeconds:F0}초\n" +
-                        $"배율 - EnemyLevel:{DifficultyManager.Instance.EnemyLevel} Gold:{DifficultyManager.Instance.GetGoldMultiplier():F2}\n" +
+                        $"배율 - 적:{DifficultyManager.Instance.EnemyMultiplier:F2} (스테이지 {DifficultyManager.Instance.StagesPassed}) " +
+                        $"EnemyLevel:{DifficultyManager.Instance.EnemyLevel} Gold:{DifficultyManager.Instance.GetGoldMultiplier():F2}\n" +
                         $"Scene: {SceneManager.GetActiveScene().name}");
         }
 

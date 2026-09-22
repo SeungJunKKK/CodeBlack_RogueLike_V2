@@ -67,10 +67,8 @@ public class FlyingEnemyAI : EnemyBase
         m_FlyingData ??= m_Data as FlyingEnemyDataSO;
         DifficultyManager difficulty = DifficultyManager.Instance;
 
-
-        //m_Damage = difficulty != null ? m_BaseDamage * difficulty.Coefficient : m_BaseDamage;
-        m_Damage = difficulty != null ? m_Data.BaseDamage * difficulty.Coefficient : m_Data.BaseDamage;
-
+        m_Damage = difficulty != null ? difficulty.ScaleEnemyStat(m_FlyingData.BaseDamage)
+                                    : m_FlyingData.BaseDamage;
 
         ResetState();
         ResetPhysics();

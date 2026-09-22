@@ -2,9 +2,8 @@
 
 public class EnemyDataSO : ScriptableObject
 {
-    [Header("스탯 (레벨 1 기준)")]
+    [Header("스탯 (기본값 — 적 배율이 곱해짐)")]
     public float BaseHp = 80f;
-    public float HpPerLevel = 24f;
     public float BaseDamage = 12f; 
 
     [Header("전투 / 이동")]

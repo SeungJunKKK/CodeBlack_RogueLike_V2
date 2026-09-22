@@ -66,7 +66,8 @@ public abstract class GroundEnemyBase : EnemyBase
 
 
         var difficulty = DifficultyManager.Instance;
-        m_Damage = difficulty != null ? m_GroundData.BaseDamage * difficulty.Coefficient : m_GroundData.BaseDamage;
+        m_Damage = difficulty != null ? difficulty.ScaleEnemyStat(m_GroundData.BaseDamage)
+                                    : m_GroundData.BaseDamage;
         
 
         ResetState();

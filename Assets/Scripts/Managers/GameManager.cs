@@ -79,6 +79,7 @@ public class GameManager : Singleton<GameManager>
                 }
 
                 Debug.Log($"<color=cyan>[GameManager]플레이어를 다음 스테이지({scene.name})로 이동</color>");
+                EventBus.Publish(new StageStartedEvent{ SceneName = scene.name });
             }
             else
             {

@@ -83,7 +83,8 @@ public class ProvidenceAI : EnemyBase
     {
         base.OnSpawn();
         var difficulty = DifficultyManager.Instance;
-        m_Damage = difficulty != null ? m_BaseDamage * difficulty.Coefficient : m_BaseDamage;
+        m_Damage = difficulty != null ? difficulty.ScaleEnemyStat(m_BaseDamage)
+                                    :m_BaseDamage;
 
         m_IsBattleStarted = false;
         m_IsFacingRight = true;
