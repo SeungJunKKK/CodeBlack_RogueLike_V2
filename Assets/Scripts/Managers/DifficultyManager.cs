@@ -3,19 +3,19 @@ using UnityEngine;
 public class DifficultyManager : Singleton<DifficultyManager>
 {
     private const float k_BaseCoeff = 1.0f;
-    private const float k_TimeFactor = 0.0506f;
-    private const float k_DifficultyValue = 2f;
     private const float k_LevelDivisor = 0.33f;
 
+    // 계수가 1 오르는 데 걸리는 시간(초)
+    private const float k_SecondPerUnit = 180f;
+
     [SerializeField]
-    //3분 단위로 난이도 계수 1.0 증가. 1분 단위로는 0.33 증가.
-    private float[] m_LevelThresholds = { 1.3f, 1.6f, 1.9f, 2.2f, 2.5f, 2.8f, 3.1f, 3.4f, 3.7f }; // 임시 경계값. 추후 밸런싱 예정
+    // 실제 값은 CoreManagers.prefab 에서 설정.
+    private float[] m_LevelThresholds = { 2f, 3f, 4f, 5f, 6f, 8f, 10f, 13f, 16f };
 
     private float m_ElapsedSeconds;
 
     public EGameDifficulty SelectedDifficulty { get; private set; } = EGameDifficulty.Rainstorm;
     private float m_DifficultyTimeMultiplier = 1.0f;
-
 
     public float Coefficient { get; private set; }
     public EDifficultyLevel Level { get; private set; }
@@ -103,6 +103,23 @@ public class DifficultyManager : Singleton<DifficultyManager>
         return Mathf.Clamp01((Coefficient - prev) / (next - prev));
     }
 
+    /// <summary>
+    /// 경과 시간으로 계수를 계산하고, 난이도가 바뀌면 이벤트 발행
+    /// </summary>
+    private void RefreshDifficulty()
+    {
+        Coefficient = k_BaseCoeff + (m_ElapsedSeconds / k_SecondPerUnit) * m_DifficultyTimeMultiplier;
+
+        EDifficultyLevel newLevel = CalculateLevel(Coefficient);
+        if (newLevel == Level)
+        {
+            return;
+        }
+
+        Level = newLevel;
+        EventBus.Publish(new DifficultyChangedEvent { Level = Level, Coefficient = Coefficient });
+    }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     /// <summary>
     /// [치트] 시간을 증가시킴.
@@ -110,43 +127,7 @@ public class DifficultyManager : Singleton<DifficultyManager>
     public void AddDebugTime(float seconds)
     {
         m_ElapsedSeconds += seconds;
-
-        // 시간을 더한 직후 Coefficient 및 Level 즉시 계산 - 치트 직후 난이도 UI 갱신을 위해 추가했음
-        Coefficient = k_BaseCoeff + (m_ElapsedSeconds / 60f) * k_TimeFactor * k_DifficultyValue;
-        Level = CalculateLevel(Coefficient);
-    }
-#endif
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    /// <summary>
-    /// [치트] 난이도 레벨을 강제로 1단계 올리고, 플레이어에게도 1레벨 업 상당의 경험치를 지급.
-    /// </summary>
-    public void AddDebugLevel()
-    {
-        // 난이도 레벨 강제 상승
-        int nextLevelIndex = (int)Level + 1;
-        int maxLevelIndex = System.Enum.GetValues(typeof(EDifficultyLevel)).Length - 1;
-
-        if (nextLevelIndex > maxLevelIndex)
-        {
-            nextLevelIndex = maxLevelIndex;
-        }
-
-        Level = (EDifficultyLevel)nextLevelIndex;
-
-        // 계수 및 레벨업 이벤트 발행 (우측 상단 난이도 UI)
-        Coefficient = k_BaseCoeff + (m_ElapsedSeconds / 60f) * k_TimeFactor * k_DifficultyValue;
-        EventBus.Publish(new DifficultyChangedEvent { Level = Level, Coefficient = Coefficient });
-
-        // 플레이어 경험치/레벨 반영 (하단 HUD_Bottom UI)
-        var player = FindAnyObjectByType<PlayerController>();
-        if (player != null && player.Stats != null)
-        {
-            float requiredExp = player.Stats.GetRequiredExp(player.Stats.CurrentLevel);
-            player.Stats.AddExp(requiredExp);
-        }
-
-        Debug.Log($"[Cheat] 난이도 강제 상승: {Level} & 플레이어 경험치 지급 완료");
+        RefreshDifficulty();
     }
 #endif
 
@@ -157,17 +138,7 @@ public class DifficultyManager : Singleton<DifficultyManager>
             return;
         }
         m_ElapsedSeconds += Time.deltaTime;
-        // Coefficient = k_BaseCoeff + (m_ElapsedSeconds / 60f) * k_TimeFactor * k_DifficultyValue;
-        //Coefficient = k_BaseCoeff + (m_ElapsedSeconds / 180f);
-        Coefficient = k_BaseCoeff + ((m_ElapsedSeconds / 180f) * m_DifficultyTimeMultiplier);
-
-        EDifficultyLevel newLevel = CalculateLevel(Coefficient);
-
-        if (newLevel != Level)
-        {
-            Level = newLevel;
-            EventBus.Publish(new DifficultyChangedEvent { Level = Level, Coefficient = Coefficient });
-        }
+        RefreshDifficulty();
     }
 
     private EDifficultyLevel CalculateLevel(float coeff)
