@@ -99,6 +99,11 @@ public struct DifficultyChangedEvent
     public float Coefficient;
 }
 
+public struct StageStartedEvent
+{
+    public string SceneName;
+}
+
 public struct TeleporterStateChangedEvent
 {
     public ETeleporterState State;

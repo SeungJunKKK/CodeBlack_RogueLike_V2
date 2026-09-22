@@ -15,14 +15,6 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable, IPoolable
 
     [Header("적 UI (World Space HP Bar)")]
     [SerializeField] protected EnemyHPBar m_HpBar;
-
-    //[Header("Stats (레벨 1 기준)")]
-    //[SerializeField] protected float m_BaseHp = 80f;
-    //[SerializeField] protected float m_HpPerLevel = 24f;
-    //[SerializeField] protected int m_BaseGold = 2;
-
-    //[SerializeField] protected float m_BaseExp = 12f;
-    //[SerializeField] protected float m_ExpPerLevel = 3f;
      
     protected float m_MaxHp;
     protected float m_CurrentHp;
@@ -75,7 +67,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable, IPoolable
 
         if (DifficultyManager.Instance != null)
         {
-            m_MaxHp = DifficultyManager.Instance.GetScaledStat(m_Data.BaseHp, m_Data.HpPerLevel);
+            m_MaxHp = DifficultyManager.Instance.ScaleEnemyStat(m_Data.BaseHp);
         }
         else
         {

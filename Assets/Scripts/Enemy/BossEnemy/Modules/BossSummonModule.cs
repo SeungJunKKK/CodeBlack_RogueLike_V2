@@ -53,7 +53,7 @@ public class BossSummonModule : MonoBehaviour
 
         float[] offsets = m_GuardOffsets;
         var difficulty = DifficultyManager.Instance;
-        float coeff = difficulty != null ? difficulty.Coefficient : 1f;
+        float coeff = difficulty != null ? difficulty.EnemyMultiplier : 1f; 
 
         foreach (float offset in offsets)
         {

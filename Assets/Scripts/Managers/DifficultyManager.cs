@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class DifficultyManager : Singleton<DifficultyManager>
 {
+    [Header("스테이지 보정 (RoR1 enemy_buff)")]
+    [Tooltip("스테이지를 하나 넘길 때마다 적 배율에 더해지는 값.  0이면 보정 없음")]
+    [SerializeField] private float m_StageBonus = 0f;
     private const float k_BaseCoeff = 1.0f;
     private const float k_LevelDivisor = 0.33f;
 
@@ -20,8 +23,18 @@ public class DifficultyManager : Singleton<DifficultyManager>
     public float Coefficient { get; private set; }
     public EDifficultyLevel Level { get; private set; }
 
+    // 지금까지 넘긴 스테이지 수, 첫 스테이지는 0
+    public int StagesPassed { get; private set; }
+
+    // 모든 적의 체력·공격력에 곱하는 배율
+    public float EnemyMultiplier => Coefficient      + StagesPassed * m_StageBonus;
+
+    // 기본 스텟에 적 배율을 곱해 반환
+    public float ScaleEnemyStat(float baseValue) => baseValue * EnemyMultiplier;
+
+
     /// <summary>
-    /// 현재 적 레벨. 몬스터 스탯 계산의 기준 (최소 1).
+    /// 경험치 계산에만 사용. 체력·공격력은 ScaleEnemyStat 을 쓴다.
     /// 최종 스탯 = 기본값 + 레벨당증가분 × (Level - 1)
     /// </summary>
     public int EnemyLevel
@@ -44,11 +57,13 @@ public class DifficultyManager : Singleton<DifficultyManager>
         }
 
         EventBus.Subscribe<GameStateChangedEvent>(OnGameStateChanged);
+        EventBus.Subscribe<StageStartedEvent>(OnStageStarted);
     }
 
     private void OnDestroy()
     {
         EventBus.Unsubscribe<GameStateChangedEvent>(OnGameStateChanged);
+        EventBus.Unsubscribe<StageStartedEvent>(OnStageStarted);
     }
     public void SetGameDifficulty(EGameDifficulty difficulty)
     {
@@ -168,6 +183,12 @@ public class DifficultyManager : Singleton<DifficultyManager>
             m_ElapsedSeconds = 0;
             Coefficient = k_BaseCoeff;
             Level = EDifficultyLevel.VeryEasy;
+            StagesPassed = 0;
         }
+    }
+
+    private void OnStageStarted(StageStartedEvent e)
+    {
+        StagesPassed++;
     }
 }
