@@ -6,7 +6,6 @@ public class DifficultyManager : Singleton<DifficultyManager>
     [Tooltip("스테이지를 하나 넘길 때마다 적 배율에 더해지는 값.  0이면 보정 없음")]
     [SerializeField] private float m_StageBonus = 0f;
     private const float k_BaseCoeff = 1.0f;
-    private const float k_LevelDivisor = 0.33f;
 
     // 계수가 1 오르는 데 걸리는 시간(초)
     private const float k_SecondPerUnit = 180f;
@@ -32,19 +31,6 @@ public class DifficultyManager : Singleton<DifficultyManager>
     // 기본 스텟에 적 배율을 곱해 반환
     public float ScaleEnemyStat(float baseValue) => baseValue * EnemyMultiplier;
 
-
-    /// <summary>
-    /// 경험치 계산에만 사용. 체력·공격력은 ScaleEnemyStat 을 쓴다.
-    /// 최종 스탯 = 기본값 + 레벨당증가분 × (Level - 1)
-    /// </summary>
-    public int EnemyLevel
-    {
-        get
-        {
-            int level = 1 + Mathf.FloorToInt((Coefficient - k_BaseCoeff) / k_LevelDivisor);
-            return Mathf.Clamp(level, 1, 99);
-        }
-    }
     public float ElapsedSeconds => m_ElapsedSeconds;
 
     protected override void Awake()
@@ -90,16 +76,6 @@ public class DifficultyManager : Singleton<DifficultyManager>
     public float GetGoldMultiplier()
     {
         return 2f * Coefficient;      // RoR2: gold = 2 × coeff × rewardCoefficient
-    }
-
-    /// <summary>
-    /// 레벨 스케일링이 적용된 스탯값을 반환한다.
-    /// </summary>
-    /// <param name="baseValue">1레벨 기준 기본값</param>
-    /// <param name="perLevel">레벨당 증가량</param>
-    public float GetScaledStat(float baseValue, float perLevel)
-    {
-        return baseValue + perLevel * (EnemyLevel - 1);
     }
 
     /// <summary>
