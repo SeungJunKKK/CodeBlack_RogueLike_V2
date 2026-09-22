@@ -13,13 +13,11 @@ MonoBehaviour:
   m_Name: BossData
   m_EditorClassIdentifier: Assembly-CSharp::GroundEnemyDataSO
   BaseHp: 9000
-  BaseDamage: 1
+  BaseDamage: 20
   MoveSpeed: 4
   AttackRange: 1.5
   AttackCooldown: 2
   BaseGold: 10
-  BaseExp: 6
-  ExpPerLevel: 3
   SpawnSoundAddress: 
   AttackSoundAddress: 
   HitSoundAddress: 
