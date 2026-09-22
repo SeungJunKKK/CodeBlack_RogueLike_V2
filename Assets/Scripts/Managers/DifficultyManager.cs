@@ -13,7 +13,7 @@ public class DifficultyManager : Singleton<DifficultyManager>
 
     [SerializeField]
     // 실제 값은 CoreManagers.prefab 에서 설정.
-    private float[] m_LevelThresholds = { 2f, 3f, 4f, 5f, 6f, 8f, 10f, 13f, 16f };
+    private float[] m_LevelThresholds = { 2.5f, 4f, 5.5f, 7f, 8.5f, 10f, 11.5f, 13f, 14.5f };
 
     private float m_ElapsedSeconds;
 

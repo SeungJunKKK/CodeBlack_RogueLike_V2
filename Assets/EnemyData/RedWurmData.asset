@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81cd05d46f2f6cb40ab6a2657f60a5f2, type: 3}
   m_Name: RedWurmData
   m_EditorClassIdentifier: Assembly-CSharp::BossDataSO
-  EnemyName: RedWurmData
-  BaseHp: 5000
-  HpPerLevel: 200
+  BaseHp: 2000
   BaseDamage: 20
+  MoveSpeed: 3
+  AttackRange: 1.5
+  AttackCooldown: 2
   BaseGold: 2
   BaseExp: 12
   ExpPerLevel: 3
@@ -23,8 +24,3 @@ MonoBehaviour:
   AttackSoundAddress: SFX_LaserHit
   HitSoundAddress: 
   DeathSoundAddress: SFX_WurmDeath
-  BossName: BlueWurm
-  Sound1Address: 
-  Sound2Address: 
-  Sound3Address: 
-  Sound4Address: 
