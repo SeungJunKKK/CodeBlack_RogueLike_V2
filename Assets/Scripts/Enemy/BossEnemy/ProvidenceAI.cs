@@ -11,18 +11,13 @@ public class ProvidenceAI : EnemyBase
 {
     [Header("Target & Stats")]
     public Transform Player;
-    [SerializeField] private float m_BaseDamage = 20f;
     protected float m_Damage;
     protected override bool CanReceiveKnockback => false;
 
     [Header("Movement")]
-    [SerializeField] private float m_MoveSpeed = 4f;
     [SerializeField] private float m_Acceleration = 15f;
 
     [Header("Combat Patterns & Distances")]
-    [SerializeField] private float m_SlashCooldown = 3.0f;
-    [Tooltip("근거리(Z1/Z2/X1)와 원거리(Z2/X1)를 나누는 기준 거리")]
-    [SerializeField] private float m_MeleeRangeLimit = 1.5f;
     [SerializeField] private float m_RecoveryDelay = 0.2f;
 
     [Header("Combat: Pattern Counter")]
@@ -83,8 +78,8 @@ public class ProvidenceAI : EnemyBase
     {
         base.OnSpawn();
         var difficulty = DifficultyManager.Instance;
-        m_Damage = difficulty != null ? difficulty.ScaleEnemyStat(m_BaseDamage)
-                                    :m_BaseDamage;
+        m_Damage = difficulty != null ? difficulty.ScaleEnemyStat(m_Data.BaseDamage)
+                                    :m_Data.BaseDamage;
 
         m_IsBattleStarted = false;
         m_IsFacingRight = true;
@@ -188,7 +183,8 @@ public class ProvidenceAI : EnemyBase
             return;
         }
 
-        if (m_DistanceXToPlayer < m_MeleeRangeLimit)
+        // AttackRange: 근거리(Z1/Z2/X1)와 원거리(Z2/X1)를 나누는 기준 거리
+        if (m_DistanceXToPlayer < m_Data.AttackRange)
         {
             ExecuteNearRangePattern();
         }
@@ -270,7 +266,7 @@ public class ProvidenceAI : EnemyBase
         m_SlashCount++;
 
         ChangeCombatState(EProvidenceCombatState.Attack);
-        m_SlashCooldownTimer = m_SlashCooldown;
+        m_SlashCooldownTimer = m_Data.AttackCooldown;
         m_ActionFailsafeTimer = k_MaxActionTime;
 
         string clipName = m_IsPhase3 ? "3ShootZ2" : "ShootZ2";
@@ -322,7 +318,7 @@ public class ProvidenceAI : EnemyBase
         ChangeCombatState(EProvidenceCombatState.Attack);
         m_Rigidbody.bodyType = RigidbodyType2D.Kinematic;
         m_Rigidbody.linearVelocity = Vector2.zero;
-        m_SlashCooldownTimer = m_SlashCooldown;
+        m_SlashCooldownTimer = m_Data.AttackCooldown;
         m_ActionFailsafeTimer = k_MaxActionTime;
 
         string actualClipName = clipName;
@@ -346,7 +342,7 @@ public class ProvidenceAI : EnemyBase
             if (m_Rigidbody != null) m_Rigidbody.linearVelocity = new Vector2(0f, m_Rigidbody.linearVelocity.y);
             return;
         }
-        float speed = (m_DistanceXToPlayer > m_MeleeRangeLimit) ? m_MoveSpeed : 0f;
+        float speed = (m_DistanceXToPlayer > m_Data.AttackRange) ? m_Data.MoveSpeed : 0f;
         m_Rigidbody.linearVelocity = new Vector2(Mathf.MoveTowards(m_Rigidbody.linearVelocity.x, m_Direction * speed, m_Acceleration * Time.deltaTime), m_Rigidbody.linearVelocity.y);
     }
 
