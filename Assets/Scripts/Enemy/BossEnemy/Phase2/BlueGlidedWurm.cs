@@ -6,7 +6,6 @@ public class BlueGildedWurm : GildedWurmBase
     [Header("Blue Gilded Wurm Combat Settings")]
     [SerializeField] private GameObject m_ProjectilePrefab;
     [SerializeField] private Transform m_ProjectileSpawnPoint; // Mouth의 SpawnPoint
-    [SerializeField] private float m_BaseDamage = 15f;
     private float m_Damage;
 
     [Header("Spread Pattern Settings")]
@@ -17,17 +16,13 @@ public class BlueGildedWurm : GildedWurmBase
     [SerializeField] private float m_ProjectileSpeed = 12f;
     [SerializeField] private float m_ProjectileLifetime = 3f;
 
-    [Header("Cooldown & Range")]
-    [SerializeField] private float m_AttackCooldown = 3.0f;
-    [SerializeField] private float m_AttackRange = 8.0f;
-
     private float m_CooldownTimer = 0f;
     private bool m_IsAttacking = false;
 
     public override void Setup(Transform player)
     {
         base.Setup(player);
-        m_Damage = m_BaseDamage;
+        m_Damage = m_Data.BaseDamage;
         m_CooldownTimer = 0f;
         m_IsAttacking = false;
     }
@@ -36,7 +31,7 @@ public class BlueGildedWurm : GildedWurmBase
     {
         base.Update();
 
-        // 💡 RedGildedWurm과 동일하게 m_Player 사용
+        // RedGildedWurm과 동일하게 m_Player 사용
         if (m_Player == null) return;
 
         if (m_CooldownTimer > 0f)
@@ -46,9 +41,9 @@ public class BlueGildedWurm : GildedWurmBase
 
         if (!m_IsAttacking && m_CooldownTimer <= 0f)
         {
-            // 💡 m_Player 위치 기준 거리 계산
+            // m_Player 위치 기준 거리 계산
             float distToPlayer = Vector2.Distance(transform.position, m_Player.position);
-            if (distToPlayer <= m_AttackRange)
+            if (distToPlayer <= m_Data.AttackRange)
             {
                 StartCoroutine(CoBlueWurmAttackPattern());
             }
@@ -74,7 +69,7 @@ public class BlueGildedWurm : GildedWurmBase
             }
         }
 
-        m_CooldownTimer = m_AttackCooldown;
+        m_CooldownTimer = m_Data.AttackCooldown;
         m_IsAttacking = false;
     }
 

@@ -3,7 +3,7 @@ using System;
 
 public class LaserCollision : MonoBehaviour
 {
-    [SerializeField] private float m_BeamDamage = 15f;
+    private float m_BeamDamage;
     [SerializeField] private float m_DamageInterval = 0.08f;
 
     public Action OnDamageTick;
@@ -11,6 +11,8 @@ public class LaserCollision : MonoBehaviour
     private float m_DamageTimer = 0f;
     private bool m_IsPlayerInside = false;
     private PlayerController m_TargetPlayer;
+
+    public void SetDamage(float damage) => m_BeamDamage = damage;
 
     private void OnEnable()
     {
