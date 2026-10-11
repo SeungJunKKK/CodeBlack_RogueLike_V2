@@ -16,10 +16,6 @@ public class RedGildedWurm : GildedWurmBase
     [Tooltip("레이저가 플레이어의 위치를 부드럽게 따라가며 회전하는 속도")]
     [SerializeField] private float m_LaserRotationSpeed = 180f;
 
-    [Header("Laser Damage Settings")]
-    [Tooltip("레이저 최대 사거리 (이 거리 안에서만 공격 조건 만족)")]
-    [SerializeField] private float m_LaserRange = 20f;
-
     [Header("Attack Conditions")]
     [Range(0.5f, 1.0f)]
     [Tooltip("웜이 이동하는 방향과 플레이어 방향이 일치해야 공격하는 임계값")]
@@ -31,9 +27,6 @@ public class RedGildedWurm : GildedWurmBase
 
     [Tooltip("한 번 레이저를 발사하고 유지하는 총 지속 시간 (초)")]
     [SerializeField] private float m_AttackDuration = 3.0f;
-
-    [Tooltip("레이저 공격이 끝난 후 다음 공격까지 대기하는 쿨타임 (초)")]
-    [SerializeField] private float m_AttackCooldown = 3.0f;
 
     [Header("Attack Movement Settings")]
     [Range(0.1f, 1.0f)]
@@ -72,6 +65,7 @@ public class RedGildedWurm : GildedWurmBase
             LaserCollision laserCol = m_LaserObject.GetComponentInChildren<LaserCollision>(true);
             if (laserCol != null)
             {
+                laserCol.SetDamage(m_Data.BaseDamage);
                 laserCol.OnDamageTick -= PlayLaserHitSound;
                 laserCol.OnDamageTick += PlayLaserHitSound;
             }
@@ -170,7 +164,7 @@ public class RedGildedWurm : GildedWurmBase
         Vector2 toPlayer = m_Player.position - transform.position;
         float distance = toPlayer.magnitude;
 
-        if (distance > m_LaserRange)
+        if (distance > m_Data.AttackRange)
             return;
 
         if (m_Velocity.sqrMagnitude <= 0.001f)
@@ -244,7 +238,7 @@ public class RedGildedWurm : GildedWurmBase
 
             // 발사 순간 길이 조절
             float distToPlayer = Vector2.Distance(startPos, m_Player.position);
-            float beamLength = Mathf.Min(distToPlayer, m_LaserRange);
+            float beamLength = Mathf.Min(distToPlayer, m_Data.AttackRange);
 
             Vector3 scale = m_LaserObject.transform.localScale;
             scale.y = beamLength;
@@ -284,7 +278,7 @@ public class RedGildedWurm : GildedWurmBase
         }
 
         m_IsAttacking = false;
-        m_CurrentCooldown = m_AttackCooldown;
+        m_CurrentCooldown = m_Data.AttackCooldown;
 
         Debug.Log("빨간 웜: 레이저 공격 종료");
     }
@@ -317,7 +311,7 @@ public class RedGildedWurm : GildedWurmBase
         );
         m_LaserObject.transform.rotation = Quaternion.Euler(0f, 0f, m_CurrentLaserAngle);
         float distToPlayer = Vector2.Distance(startPos, m_Player.position);
-        float beamLength = Mathf.Min(distToPlayer, m_LaserRange); // 거리 제한
+        float beamLength = Mathf.Min(distToPlayer, m_Data.AttackRange); // 거리 제한
 
         Vector3 scale = m_LaserObject.transform.localScale;
         scale.y = beamLength;
@@ -349,6 +343,6 @@ public class RedGildedWurm : GildedWurmBase
             direction = Vector2.right;
         }
 
-        Gizmos.DrawLine(start, start + (Vector3)direction * m_LaserRange);
+        Gizmos.DrawLine(start, start + (Vector3)direction * m_Data.AttackRange);
     }
 }

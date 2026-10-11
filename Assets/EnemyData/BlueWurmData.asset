@@ -13,13 +13,11 @@ MonoBehaviour:
   m_Name: BlueWurmData
   m_EditorClassIdentifier: Assembly-CSharp::BossDataSO
   BaseHp: 2000
-  BaseDamage: 20
-  MoveSpeed: 3
-  AttackRange: 1.5
-  AttackCooldown: 2
+  BaseDamage: 10
+  MoveSpeed: 10
+  AttackRange: 8
+  AttackCooldown: 3
   BaseGold: 2
-  BaseExp: 12
-  ExpPerLevel: 3
   SpawnSoundAddress: 
   AttackSoundAddress: SFX_BlueWurmAttack
   HitSoundAddress: 

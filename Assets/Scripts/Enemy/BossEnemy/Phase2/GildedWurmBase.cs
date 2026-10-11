@@ -7,7 +7,7 @@ public abstract class GildedWurmBase : EnemyBase
     [SerializeField] protected Transform m_Player;
 
     [Header("Movement (Steering)")]
-    [SerializeField] protected float m_MaxSpeed = 10f;
+    protected float m_MaxSpeed;
     [SerializeField] protected float m_TurnSpeed = 90f;
     [SerializeField] protected float m_OvershootDistance = 8f;
 
@@ -56,6 +56,7 @@ public abstract class GildedWurmBase : EnemyBase
 
     public virtual void Setup(Transform player)
     {
+        m_MaxSpeed = m_Data.MoveSpeed;
         m_Player = player;
         m_IsActive = true;
 

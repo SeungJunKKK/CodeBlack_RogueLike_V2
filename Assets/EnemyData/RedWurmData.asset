@@ -13,13 +13,11 @@ MonoBehaviour:
   m_Name: RedWurmData
   m_EditorClassIdentifier: Assembly-CSharp::BossDataSO
   BaseHp: 2000
-  BaseDamage: 20
-  MoveSpeed: 3
-  AttackRange: 1.5
-  AttackCooldown: 2
+  BaseDamage: 1
+  MoveSpeed: 10
+  AttackRange: 5
+  AttackCooldown: 3
   BaseGold: 2
-  BaseExp: 12
-  ExpPerLevel: 3
   SpawnSoundAddress: 
   AttackSoundAddress: SFX_LaserHit
   HitSoundAddress: 
