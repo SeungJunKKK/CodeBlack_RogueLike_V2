@@ -9,7 +9,10 @@ public class ShieldSlamState : IState
     private bool m_HasSlammed;
 
     // 히트박스 설정
+    //private const float SlamTriggerRatio = 0.3f; 
     private readonly Vector2 m_HitboxOffset = new Vector2(0f, 0.5f);
+    private readonly Vector2 m_HitboxSize = new Vector2(2.5f, 2.0f);
+
 
     public ShieldSlamState(PlayerController player, float duration)
     {
@@ -66,49 +69,25 @@ public class ShieldSlamState : IState
     private void ExecuteSlam()
     {
         Vector2 slamDirection = m_Player.IsFacingRight ? Vector2.right : Vector2.left;
-
-        // 방패 밀치기 광역 판정 (등 뒤와 머리 위까지 커버하는 OverlapBoxAll)
         Vector2 center = (Vector2)m_Player.transform.position + m_HitboxOffset;
-        Vector2 boxSize = new Vector2(2.5f, 2.0f);
 
-        LayerMask enemyLayer = LayerMask.GetMask("Enemy", "FlyingEnemy");
-        Collider2D[] hits = Physics2D.OverlapBoxAll(center, boxSize, 0f, enemyLayer);
+        var roll = m_Player.Combat.RollDamage(2.1f);
+        Collider2D[] hits = m_Player.Combat.OverlapBoxHitScan(center, m_HitboxSize);
 
         bool hitSomething = false;
-        bool isCrit = m_Player.Stats.RollCriticalHit();
-
-        float baseDamage = m_Player.Stats.Damage.Value * 2.1f;
-        float finalDamage = isCrit ? baseDamage * m_Player.Stats.CritDamage.Value : baseDamage;
-
         foreach (Collider2D hit in hits)
         {
             IDamageable damageable = hit.GetComponent<IDamageable>();
             if (damageable != null)
             {
-                DamageInfo info = new DamageInfo
-                {
-                    Amount = finalDamage,
-                    HitPoint = (Vector2)hit.transform.position,
-                    HitDirection = slamDirection,
-                    KnockbackForce = 1f,
-                    Attacker = m_Player.gameObject,
-                    IsCrit = isCrit,
-                    CanProc = true
-                };
-
-                damageable.TakeDamage(info);
+                DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, (Vector2)hit.transform.position, slamDirection, 1f);
+                m_Player.Combat.ApplyDamage(damageable, info, hit.gameObject);
                 hitSomething = true;
 
                 if (m_Player.ShieldSlamDustPrefab != null)
                 {
                     PoolManager.Instance.Get(m_Player.ShieldSlamDustPrefab, hit.transform.position, Quaternion.identity);
                 }
-
-                if (info.CanProc)
-                {
-                    m_Player.OnEnemyHit(hit.gameObject, finalDamage);
-                }
-
                 if (hit.TryGetComponent<Rigidbody2D>(out var enemyRb))
                 {
                     Vector2 knockbackVector = new Vector2(slamDirection.x * 1f, 5f);
@@ -118,7 +97,6 @@ public class ShieldSlamState : IState
         }
 
         m_Player.PlayAddressableSFX(m_Player.X_SFXAddress);
-
         if (hitSomething)
         {
             m_Player.TriggerHitFeedback(slamDirection, 0.015f, 0.01f);

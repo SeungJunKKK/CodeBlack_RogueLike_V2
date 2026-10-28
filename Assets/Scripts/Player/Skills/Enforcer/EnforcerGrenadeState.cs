@@ -72,7 +72,7 @@ public class EnforcerGrenadeState : IState
             {
                 float damage = m_Player.Stats.Damage.Value * 2.5f;
                 bool isStrengthened = false;
-                projectile.Initialize(throwDir, damage, isStrengthened);
+                projectile.Initialize(throwDir, damage, isStrengthened,m_Player.Combat);
             }
         }
         else

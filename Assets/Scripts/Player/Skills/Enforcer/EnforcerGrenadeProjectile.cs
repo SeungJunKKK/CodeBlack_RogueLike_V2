@@ -1,10 +1,14 @@
 ﻿using UnityEngine;
+using Player.Components;
+using System.Runtime.CompilerServices;
 
 public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
 {
     private Rigidbody2D m_Rb;
     private Animator m_Anim;
     private PooledObject m_PooledObj;
+
+    private PlayerCombat m_Combat;
 
     private float m_Damage;
     private bool m_IsExploded = false;
@@ -42,12 +46,12 @@ public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
         m_Rb.linearVelocity = Vector2.zero; 
     }
 
-    public void Initialize(Vector2 direction, float damage, bool isStrengthened)
+    public void Initialize(Vector2 direction, float damage, bool isStrengthened, PlayerCombat combat)
     {
         m_Damage = damage;
         m_IsStrengthened = isStrengthened;
+        m_Combat = combat; 
         m_StartPosition = transform.position;
-
         float throwForceX = direction.x > 0 ? 18f : -18f;
         float throwForceY = 1f;
         m_Rb.linearVelocity = new Vector2(throwForceX, throwForceY);
@@ -136,33 +140,17 @@ public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
         float explosionRadius = 2.5f;
 
         int enemyLayer = LayerMask.GetMask("Enemy", "FlyingEnemy");
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, explosionRadius, enemyLayer);
-
+        Collider2D[] hits = m_Combat.OverlapCircleHitScan(transform.position, 2.5f);
         foreach (var hit in hits)
         {
             IDamageable damageable = hit.GetComponent<IDamageable>();
             if (damageable != null)
             {
-                DamageInfo info = new DamageInfo
-                {
-                    Amount = m_Damage,
-                    HitPoint = hit.transform.position,
-                    HitDirection = (hit.transform.position - transform.position).normalized,
-                    KnockbackForce = 1.5f,
-                    Attacker = gameObject,
-                    IsCrit = false,
-                    CanProc = true
-                };
-
-                damageable.TakeDamage(info);
-
-                //if (m_IsStrengthened)
-                //    Debug.Log($"<color=purple>[최루탄 강화] {hit.name}에게 공포 효과 부여!</color>");
-                //else
-                //    Debug.Log($"<color=orange>[최루탄 일반] {hit.name} 마비!</color>");
+                var roll = new DamageRoll { Amount = m_Damage, IsCrit = false };
+                DamageInfo info = m_Combat.CreateDamageInfo(roll, hit.transform.position, (hit.transform.position - transform.position).normalized, 1.5f, gameObject);
+                m_Combat.ApplyDamage(damageable, info);   // target 미전달 → 아이템 발동 없음(원본 동일)
             }
         }
-
         yield return new WaitForSeconds(0.5f);
 
         if (m_PooledObj != null)

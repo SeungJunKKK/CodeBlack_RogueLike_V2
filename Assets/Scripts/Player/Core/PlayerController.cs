@@ -22,6 +22,8 @@ public class PlayerController : MonoBehaviour,IDamageable
     private PlayerInventory m_inventory;
 
     public PlayerMovement Movement { get; private set; }
+
+    public PlayerCombat Combat { get; private set; }
     public PlayerStats Stats { get; private set; }
     public Rigidbody2D Rb { get; private set; }
     public Animator Anim { get; private set; }
@@ -93,6 +95,13 @@ public class PlayerController : MonoBehaviour,IDamageable
         m_inventory = GetComponent<PlayerInventory>();
         Input = GetComponent<PlayerInput>();
         Movement = GetComponent<PlayerMovement>();
+        Combat= GetComponent<PlayerCombat>();
+
+        if (Input == null)
+        {
+            Input = gameObject.AddComponent<PlayerInput>();
+            Debug.LogWarning("[PlayerController] 프리팹에 PlayerInput이 없어 런타임에 추가됬습니다. ");
+        }
 
         if (Movement == null)
         {
@@ -100,10 +109,10 @@ public class PlayerController : MonoBehaviour,IDamageable
             Debug.LogWarning("[PlayerController] PlayerMovement가 프리팹에 없어 런타임에 추가됬습니다.");
         }
 
-        if (Input == null)
+        if(Combat==null)
         {
-            Input = gameObject.AddComponent<PlayerInput>();
-            Debug.LogWarning("[PlayerController] 프리팹에 PlayerInput이 없어 런타임에 추가됬습니다. ");
+            Combat = gameObject.AddComponent<PlayerCombat>();
+            Debug.LogWarning("[PlayerController] PlayerCombat이 프리팹에 없어 런타임에 추가됬습니다.");
         }
 
         if (DifficultyManager.Instance.SelectedDifficulty == EGameDifficulty.Drizzle)
