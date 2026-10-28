@@ -9,7 +9,10 @@ public class ShieldSlamState : IState
     private bool m_HasSlammed;
 
     // 히트박스 설정
+    //private const float SlamTriggerRatio = 0.3f; 
     private readonly Vector2 m_HitboxOffset = new Vector2(0f, 0.5f);
+    private readonly Vector2 m_HitboxSize = new Vector2(2.5f, 2.0f);
+
 
     public ShieldSlamState(PlayerController player, float duration)
     {
