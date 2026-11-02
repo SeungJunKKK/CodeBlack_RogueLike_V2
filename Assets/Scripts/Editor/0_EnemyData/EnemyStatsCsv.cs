@@ -18,6 +18,8 @@ public static class EnemyStatsCsv
 
     // Import 한 번에서 나온 문제 수
     private static int s_ProblemCount;
+    // Import 한 번에서 바뀐 값
+    private static readonly List<string> s_Changes = new List<string>();
 
     [MenuItem("Tools/Enemy Stats/Export CSV")]
     private static void Export()
@@ -63,6 +65,7 @@ public static class EnemyStatsCsv
     private static void Import()
     {
         s_ProblemCount = 0;
+        s_Changes.Clear();
 
         string[] lines;
         try
@@ -154,6 +157,7 @@ public static class EnemyStatsCsv
             }
         }
 
+        EnemyStatsPatchNote.Write(s_Changes);
         Debug.Log($"[EnemyStatsCsv] Import 완료 : 값 {changedCount}개 변경, 문제 {s_ProblemCount}건");
     }
 
@@ -207,7 +211,7 @@ public static class EnemyStatsCsv
             return 0;
         }
 
-        Debug.Log($"[EnemyStatsCsv] {id}.{column} : {field} -> {value}");
+        RecordChange($"{id}.{column} : {field} -> {value}");
         field = value;
         return 1;
     }
@@ -227,7 +231,7 @@ public static class EnemyStatsCsv
             return 0;
         }
 
-        Debug.Log($"[EnemyStatsCsv] {id}.{column} : {field} -> {value}");
+        RecordChange($"{id}.{column} : {field} -> {value}");
         field = value;
         return 1;
     }
@@ -238,5 +242,11 @@ public static class EnemyStatsCsv
     {
         s_ProblemCount++;
         Debug.LogError($"[EnemyStatsCsv] {message}");
+    }
+
+    private static void RecordChange(string change)
+    {
+        s_Changes.Add(change);
+        Debug.Log($"[EnemyStatsCsv] {change}");
     }
 }
