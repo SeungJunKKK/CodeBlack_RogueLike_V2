@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 [CreateAssetMenu(fileName = "Item_ForeignFruit", menuName = "Items/Use/Foreign Fruit")]
 public class Item_ForeignFruit : ItemData
@@ -20,7 +21,7 @@ public class Item_ForeignFruit : ItemData
         cooldown = 40f; // 쿨타임 40초
     }
 
-    public override bool OnUse(PlayerController player)
+    public override bool OnUse(PlayerModerator player)
     {
         if (player.TryGetComponent(out PlayerStats stats))
         {

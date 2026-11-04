@@ -1,5 +1,6 @@
-﻿using UnityEngine;
+﻿using Player.Components;
 using System.IO;
+using UnityEngine;
 
 public class SaveLoadManager : Singleton<SaveLoadManager>
 {
@@ -54,7 +55,7 @@ public class SaveLoadManager : Singleton<SaveLoadManager>
 
         CurrentRun.PlayTime = DifficultyManager.Instance.ElapsedSeconds;
 
-        PlayerController player = FindAnyObjectByType<PlayerController>();
+        PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
         if (player != null && player.Stats != null)
         {
             CurrentRun.CurrentLevel = player.Stats.CurrentLevel;

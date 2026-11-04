@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 [CreateAssetMenu(fileName = "Item_Crowbar", menuName = "Items/Common/Crowbar")]
 public class Item_Crowbar : ItemData
@@ -13,7 +14,7 @@ public class Item_Crowbar : ItemData
         maxStack = 0; // 무제한
     }
 
-    public override void OnHitEnemy(PlayerController player, GameObject target, float damage, int stackCount)
+    public override void OnHitEnemy(PlayerModerator player, GameObject target, float damage, int stackCount)
     {
         if (target.TryGetComponent(out EnemyBase enemy))
         {

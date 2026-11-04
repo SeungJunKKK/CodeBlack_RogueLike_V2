@@ -1,5 +1,6 @@
-using UnityEngine;
+using Player.Components;
 using System.Collections.Generic;
+using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
 public class BlueWurmProjectile : MonoBehaviour
@@ -93,11 +94,11 @@ public class BlueWurmProjectile : MonoBehaviour
                 continue;
             }
 
-            PlayerController player = hitCollider.GetComponent<PlayerController>();
+            PlayerModerator player = hitCollider.GetComponent<PlayerModerator>();
 
             if (player == null)
             {
-                player = hitCollider.GetComponentInParent<PlayerController>();
+                player = hitCollider.GetComponentInParent<PlayerModerator>();
             }
 
             if (player == null)

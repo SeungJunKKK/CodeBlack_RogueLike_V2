@@ -1,12 +1,13 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerAnimationRelay : MonoBehaviour
 {
-    private PlayerController m_Player;
+    private PlayerModerator m_Player;
 
     private void Awake()
     {
-        m_Player = GetComponentInParent<PlayerController>();
+        m_Player = GetComponentInParent<PlayerModerator>();
     }
 
     public void OnSkillActionTrigger()

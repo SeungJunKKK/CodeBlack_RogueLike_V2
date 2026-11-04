@@ -9,7 +9,7 @@ namespace Player.Components
     public class PlayerMovement : MonoBehaviour
     {
         private Rigidbody2D m_Rb;
-        private PlayerController m_Player;
+        private PlayerModerator m_Player;
 
         private readonly Vector2 m_GroundBoxSize = new Vector2(0.4f, 0.1f);
         private const float GroundCheckDistance = 0.2f;
@@ -20,7 +20,7 @@ namespace Player.Components
         private void Awake()
         {
             m_Rb = GetComponent<Rigidbody2D>();
-            m_Player = GetComponent<PlayerController>();
+            m_Player = GetComponent<PlayerModerator>();
         }
 
         // ==========================================

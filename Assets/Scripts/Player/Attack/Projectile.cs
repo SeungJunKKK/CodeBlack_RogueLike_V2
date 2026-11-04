@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class Projectile : MonoBehaviour, IPoolable
 {
@@ -41,7 +42,7 @@ public class Projectile : MonoBehaviour, IPoolable
 
                 if (finalInfo.Attacker != null)
                 {
-                    PlayerController player = finalInfo.Attacker.GetComponent<PlayerController>();
+                    PlayerModerator player = finalInfo.Attacker.GetComponent<PlayerModerator>();
                     if (player != null)
                     {
                         player.OnEnemyHit(other.gameObject, finalInfo.Amount);

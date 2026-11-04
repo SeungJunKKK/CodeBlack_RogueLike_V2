@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Player.Components;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour
@@ -13,12 +14,12 @@ public class PlayerInventory : MonoBehaviour
     [Header("UI Reference")]
     [SerializeField] private UseItemSlotUI useItemSlotUI;
     
-    private PlayerController player;
+    private PlayerModerator player;
     private PlayerStats stats;
 
     private void Awake()
     {
-        player = GetComponent<PlayerController>();
+        player = GetComponent<PlayerModerator>();
         stats = GetComponent<PlayerStats>();
 
         useItemSlotUI = UnityEngine.Object.FindAnyObjectByType<UseItemSlotUI>();

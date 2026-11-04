@@ -18,7 +18,7 @@ namespace Player.Components
     /// </summary>
     public class PlayerCombat : MonoBehaviour
     {
-        private PlayerController m_Player;
+        private PlayerModerator m_Player;
         private PlayerStats m_Stats;
 
         private int m_ScanLayerMask;
@@ -30,7 +30,7 @@ namespace Player.Components
 
         private void Awake()
         {
-            m_Player = GetComponent<PlayerController>();
+            m_Player = GetComponent<PlayerModerator>();
             m_Stats = GetComponent<PlayerStats>();
             m_ScanLayerMask = LayerMask.GetMask("Enemy", "FlyingEnemy", "Ground", "OneWayGround", "Wall", "Default");
             m_EnemyLayerMask = LayerMask.GetMask("Enemy", "FlyingEnemy");

@@ -1,3 +1,4 @@
+using Player.Components;
 using System.Collections;
 using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
@@ -246,7 +247,7 @@ public class GameManager : Singleton<GameManager>
 
         if (CurrentPlayer != null)
         {
-            if (CurrentPlayer.TryGetComponent(out PlayerController player))
+            if (CurrentPlayer.TryGetComponent(out PlayerModerator player))
             {
                 if (player.Stats != null)
                 {

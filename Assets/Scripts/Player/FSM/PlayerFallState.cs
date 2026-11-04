@@ -1,12 +1,13 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerFallState : IState
 {
-    private PlayerController m_Player;
+    private PlayerModerator m_Player;
     private int m_PlayerLayer;
     private bool m_IsPassingThrough;
 
-    public PlayerFallState(PlayerController player) { this.m_Player = player; }
+    public PlayerFallState(PlayerModerator player) { this.m_Player = player; }
 
     public void Enter()
     {

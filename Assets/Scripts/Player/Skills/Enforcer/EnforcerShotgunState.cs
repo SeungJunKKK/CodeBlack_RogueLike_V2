@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Player.Components;
 
 public class EnforcerShotgunState : IState
 {

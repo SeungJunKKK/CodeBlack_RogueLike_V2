@@ -1,10 +1,11 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerWalkState : IState
 {
-    private readonly PlayerController m_Player;
+    private readonly PlayerModerator m_Player;
 
-    public PlayerWalkState(PlayerController player)
+    public PlayerWalkState(PlayerModerator player)
     {
         this.m_Player = player;
     }

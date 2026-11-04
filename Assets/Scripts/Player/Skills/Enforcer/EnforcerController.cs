@@ -1,6 +1,7 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
-public class EnforcerController : PlayerController
+public class EnforcerController : PlayerModerator
 {
     protected override void UpdateFacingDirection()
     {

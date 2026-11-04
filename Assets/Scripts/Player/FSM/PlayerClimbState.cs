@@ -1,15 +1,16 @@
-﻿using UnityEngine;
-using UnityEngine.Tilemaps;
+﻿using Player.Components;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class PlayerClimbState : IState
 {
-    private PlayerController m_Player;
+    private PlayerModerator m_Player;
     private Collider2D m_LadderCollider;
     private float m_OriginalGravity;
     private int m_PlayerLayer;
 
-    public PlayerClimbState(PlayerController player, Collider2D ladderCollider)
+    public PlayerClimbState(PlayerModerator player, Collider2D ladderCollider)
     {
         m_Player = player;
         m_LadderCollider = ladderCollider;

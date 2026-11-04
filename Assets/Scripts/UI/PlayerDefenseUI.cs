@@ -1,10 +1,11 @@
+using Player.Components;
 using System.Collections;
 using UnityEngine;
 
 public class PlayerDefenseUI : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private PlayerController playerController;
+    [SerializeField] private PlayerModerator playerController;
     [SerializeField] private SpriteRenderer shieldSpriteRenderer; // 방패 아이콘 (sEfShield_0)
     [SerializeField] private SpriteRenderer thornsSpriteRenderer; // 마법문양 배경 (sEfThorns_0)
 
@@ -16,7 +17,7 @@ public class PlayerDefenseUI : MonoBehaviour
     private void Awake()
     {
         if (playerController == null)
-            playerController = GetComponentInParent<PlayerController>();
+            playerController = GetComponentInParent<PlayerModerator>();
 
         // 초기 비활성화
         SetUIActive(false);

@@ -1,5 +1,6 @@
-using UnityEngine;
+using Player.Components;
 using System.Collections;
+using UnityEngine;
 
 [RequireComponent(typeof(Animator), typeof(Collider2D))]
 public class PurpleCircleEffect : MonoBehaviour, IPoolable
@@ -106,7 +107,7 @@ public class PurpleCircleEffect : MonoBehaviour, IPoolable
         {
             if (hits[i] == null) continue;
 
-            PlayerController player = hits[i].GetComponent<PlayerController>() ?? hits[i].GetComponentInParent<PlayerController>();
+            PlayerModerator player = hits[i].GetComponent<PlayerModerator>() ?? hits[i].GetComponentInParent<PlayerModerator>();
 
             if (player != null)
             {
