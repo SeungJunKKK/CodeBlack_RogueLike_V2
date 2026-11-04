@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 namespace Player.Commando
 {
@@ -7,7 +8,7 @@ namespace Player.Commando
         private int m_CurrentShotCount = 0;
         private bool m_IsSingleMode;
 
-        public SuppressiveBarrageState(PlayerController player, float duration)
+        public SuppressiveBarrageState(PlayerModerator player, float duration)
             : base(player, "", duration, SkillType.Ultimate_V) { }
 
         public override void Enter()

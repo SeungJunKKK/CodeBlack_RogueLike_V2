@@ -1,7 +1,8 @@
+using Player.Components;
 using System;
-using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 
 public enum EProvidenceState { None, Intro, Combat, PhaseTransition, Dead }
 public enum EProvidenceCombatState { Approach, Optimal, TooClose, Attack, Recover }
@@ -296,7 +297,7 @@ public class ProvidenceAI : EnemyBase
             Collider2D col = m_HitBuffer[i];
 
             // 💡 IDamageable 대신 PlayerController를 찾도록 수정
-            PlayerController player = col.GetComponent<PlayerController>() ?? col.GetComponentInParent<PlayerController>();
+            PlayerModerator player = col.GetComponent<PlayerModerator>() ?? col.GetComponentInParent<PlayerModerator>();
 
             if (player != null)
             {

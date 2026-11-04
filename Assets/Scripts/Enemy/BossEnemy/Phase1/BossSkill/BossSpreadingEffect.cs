@@ -1,3 +1,4 @@
+using Player.Components;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D), typeof(Animator))]
@@ -59,7 +60,7 @@ public class BossSpreadingEffect : MonoBehaviour
     {
         if (!m_IsInitialized) return;
 
-        PlayerController player = collision.GetComponent<PlayerController>() ?? collision.GetComponentInParent<PlayerController>();
+        PlayerModerator player = collision.GetComponent<PlayerModerator>() ?? collision.GetComponentInParent<PlayerModerator>();
         if (player != null)
         {
             player.TakeDamage(new DamageInfo

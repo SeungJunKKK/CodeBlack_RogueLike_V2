@@ -1,10 +1,11 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerJumpState : IState
 {
-    private PlayerController m_Player;
+    private PlayerModerator m_Player;
 
-    public PlayerJumpState(PlayerController player) { this.m_Player = player; }
+    public PlayerJumpState(PlayerModerator player) { this.m_Player = player; }
 
     public void Enter()
     {

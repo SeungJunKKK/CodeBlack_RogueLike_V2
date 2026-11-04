@@ -1,6 +1,7 @@
+using Player.Components;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class InGameOptionUI : MonoBehaviour
 {
@@ -22,7 +23,7 @@ public class InGameOptionUI : MonoBehaviour
     [Header("Title Scene Name")]
     [SerializeField] private string titleSceneName = "TitleScene";
 
-    private PlayerController m_Player;
+    private PlayerModerator m_Player;
 
     private void Awake()
     {
@@ -40,7 +41,7 @@ public class InGameOptionUI : MonoBehaviour
 
     private void Start()
     {
-        m_Player = Object.FindAnyObjectByType<PlayerController>();
+        m_Player = Object.FindAnyObjectByType<PlayerModerator>();
 
         CloseAllPanels();
         Time.timeScale = 1f;

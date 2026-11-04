@@ -1,3 +1,4 @@
+using Player.Components;
 using UnityEngine;
 
 public class Laser : MonoBehaviour
@@ -86,7 +87,7 @@ public class Laser : MonoBehaviour
                     // 널 체크 및 플레이어 컴포넌트 가져오기
                     for (int i = 0; i < hitCount; i++)
                     {
-                        PlayerController player = m_HitBuffer[i].GetComponent<PlayerController>() ?? m_HitBuffer[i].GetComponentInParent<PlayerController>();
+                        PlayerModerator player = m_HitBuffer[i].GetComponent<PlayerModerator>() ?? m_HitBuffer[i].GetComponentInParent<PlayerModerator>();
 
                         if (player != null)
                         {

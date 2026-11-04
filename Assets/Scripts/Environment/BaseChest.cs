@@ -1,3 +1,4 @@
+using Player.Components;
 using UnityEngine;
 
 public abstract class BaseChest : MonoBehaviour, IInteractable
@@ -114,7 +115,7 @@ public abstract class BaseChest : MonoBehaviour, IInteractable
             return;
         }
         OnOpened();
-        PlayerController player = FindAnyObjectByType<PlayerController>();
+        PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
         Open(player != null ? player.gameObject : null);
     }
 #endif

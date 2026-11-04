@@ -1,10 +1,11 @@
+using Player.Components;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerSkillUI : MonoBehaviour
 {
     [SerializeField] private List<SkillSlotUI> skillSlots;
-    private PlayerController player;
+    private PlayerModerator player;
     private bool isUIInitialized = false;
 
     private void Start()
@@ -45,7 +46,7 @@ public class PlayerSkillUI : MonoBehaviour
     {
         if (player == null)
         {
-            player = FindAnyObjectByType<PlayerController>();
+            player = FindAnyObjectByType<PlayerModerator>();
         }
     }
 

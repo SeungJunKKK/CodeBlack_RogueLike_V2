@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 [CreateAssetMenu(fileName = "Item_HeavenCracker", menuName = "Items/Rare/Heaven Cracker")]
 public class Item_HeavenCracker : ItemData
@@ -20,7 +21,7 @@ public class Item_HeavenCracker : ItemData
         maxStack = 4; 
     }
 
-    public override void OnBasicAttack(PlayerController player, int stackCount)
+    public override void OnBasicAttack(PlayerModerator player, int stackCount)
     {
         if (!player.TryGetComponent(out HeavenCrackerTracker tracker))
         {
@@ -47,7 +48,7 @@ public class Item_HeavenCracker : ItemData
         }
     }
 
-    private void FireDrill(PlayerController player)
+    private void FireDrill(PlayerModerator player)
     {
         Vector2 origin = player.MuzzlePos.position;
         Vector2 direction = player.IsFacingRight ? Vector2.right : Vector2.left;

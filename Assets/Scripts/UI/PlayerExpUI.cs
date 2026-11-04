@@ -1,6 +1,7 @@
+using Player.Components;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class PlayerHUDUI : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class PlayerHUDUI : MonoBehaviour
     [SerializeField] private Image exFill;
 
     [Header("Player Reference")]
-    [SerializeField] private PlayerController player;
+    [SerializeField] private PlayerModerator player;
 
     [Header("Level Up Effect Settings")]
     [SerializeField] private LevelUpEffect levelUpEffectPrefab; // 레벨업 이펙트 프리팹
@@ -20,7 +21,7 @@ public class PlayerHUDUI : MonoBehaviour
         // 인스펙터에 플레이어가 연결되어 있지 않다면 자동으로 찾음
         if (player == null)
         {
-            player = FindAnyObjectByType<PlayerController>();
+            player = FindAnyObjectByType<PlayerModerator>();
         }
 
         // 초기 레벨 설정
@@ -41,7 +42,7 @@ public class PlayerHUDUI : MonoBehaviour
         if (player == null || player.Stats == null)
         {
             // 플레이어를 재탐색
-            player = FindAnyObjectByType<PlayerController>();
+            player = FindAnyObjectByType<PlayerModerator>();
             if (player != null && player.Stats != null && lastLevel == -1)
             {
                 lastLevel = player.Stats.CurrentLevel;

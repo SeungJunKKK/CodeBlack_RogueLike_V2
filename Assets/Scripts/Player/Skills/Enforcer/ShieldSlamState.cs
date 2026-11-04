@@ -1,9 +1,10 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class ShieldSlamState : IState
 {
-    private readonly PlayerController m_Player;
+    private readonly PlayerModerator m_Player;
     private readonly float m_Duration;
     private float m_Timer;
     private bool m_HasSlammed;
@@ -14,7 +15,7 @@ public class ShieldSlamState : IState
     private readonly Vector2 m_HitboxSize = new Vector2(2.5f, 2.0f);
 
 
-    public ShieldSlamState(PlayerController player, float duration)
+    public ShieldSlamState(PlayerModerator player, float duration)
     {
         m_Player = player;
         m_Duration = duration;

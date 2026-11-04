@@ -1,3 +1,4 @@
+using Player.Components;
 using System.Collections;
 using UnityEngine;
 
@@ -219,7 +220,7 @@ public class ProvidenceUmbraAI : MonoBehaviour
         for (int i = 0; i < hitCount; i++)
         {
             Collider2D col = m_HitBuffer[i];
-            PlayerController player = col.GetComponent<PlayerController>() ?? col.GetComponentInParent<PlayerController>();
+            PlayerModerator player = col.GetComponent<PlayerModerator>() ?? col.GetComponentInParent<PlayerModerator>();
 
             if (player != null)
             {

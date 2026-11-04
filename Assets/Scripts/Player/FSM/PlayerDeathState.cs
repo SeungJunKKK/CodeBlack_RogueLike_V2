@@ -1,13 +1,14 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerDeathState : IState
 {
-    private readonly PlayerController m_Player;
+    private readonly PlayerModerator m_Player;
     private readonly float m_DeathDuration = 5.0f; 
     private float m_Timer;
     private bool m_IsSceneTransitionTriggered;
 
-    public PlayerDeathState(PlayerController player)
+    public PlayerDeathState(PlayerModerator player)
     {
         m_Player = player;
     }

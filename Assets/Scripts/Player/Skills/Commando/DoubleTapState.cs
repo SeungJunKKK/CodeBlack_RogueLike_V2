@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Player.Components;
 
 namespace Player.Commando
 {
@@ -6,7 +7,8 @@ namespace Player.Commando
     {
         private readonly float m_TotalDuration;
 
-        public DoubleTapState(PlayerController player, float duration)
+
+        public DoubleTapState(PlayerModerator player, float duration)
             : base(player, "Z_DoubleTap", duration, SkillType.Primary_Z)
         {
             m_TotalDuration = duration;

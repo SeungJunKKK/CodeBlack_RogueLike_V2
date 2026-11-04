@@ -1,13 +1,14 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerAnimationReceiver : MonoBehaviour
 {
-    private PlayerController m_Player;
+    private PlayerModerator m_Player;
     private PlayerInventory m_Inventory;
 
     private void Awake()
     {
-        m_Player = GetComponentInParent<PlayerController>();
+        m_Player = GetComponentInParent<PlayerModerator>();
         m_Inventory = GetComponentInParent<PlayerInventory>();
     }
 

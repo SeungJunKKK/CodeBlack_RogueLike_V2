@@ -1,10 +1,11 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 namespace Player.Commando
 {
     public class FullMetalJacketState : PlayerAttackState
     {
-        public FullMetalJacketState(PlayerController player, float duration)
+        public FullMetalJacketState(PlayerModerator player, float duration)
             : base(player, "X_FullMetalJacket", duration, SkillType.Secondary_X) { }
 
         protected override void ExecuteShoot()

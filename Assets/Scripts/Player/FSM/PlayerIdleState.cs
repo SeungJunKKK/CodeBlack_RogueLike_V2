@@ -1,10 +1,11 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerIdleState : IState
 {
-    private PlayerController m_Player;
+    private PlayerModerator m_Player;
 
-    public PlayerIdleState(PlayerController player)
+    public PlayerIdleState(PlayerModerator player)
     {
         this.m_Player = player;
     }

@@ -1,7 +1,8 @@
 ﻿using Player.Commando;
+using Player.Components;
 using UnityEngine;
 
-public class CommandoController : PlayerController
+public class CommandoController : PlayerModerator
 {
     [Header("Item Test")]
     public bool IsBarrageMode = false;

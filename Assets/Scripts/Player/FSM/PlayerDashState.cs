@@ -1,12 +1,13 @@
-﻿using UnityEngine;
+﻿using Player.Components;
+using UnityEngine;
 
 public class PlayerDashState : IState
 {
-    private readonly PlayerController m_Player;
+    private readonly PlayerModerator m_Player;
     private float m_DashTimer;
     private Vector2 m_DashDirection;
 
-    public PlayerDashState(PlayerController player)
+    public PlayerDashState(PlayerModerator player)
     {
         this.m_Player = player;
     }
