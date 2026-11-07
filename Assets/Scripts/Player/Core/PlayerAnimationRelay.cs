@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class PlayerAnimationRelay : MonoBehaviour
 {
-    private PlayerModerator m_Player;
+    private PlayerHub m_Player;
 
     private void Awake()
     {
-        m_Player = GetComponentInParent<PlayerModerator>();
+        m_Player = GetComponentInParent<PlayerHub>();
     }
 
     public void OnSkillActionTrigger()

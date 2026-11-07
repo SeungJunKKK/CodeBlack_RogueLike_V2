@@ -247,7 +247,7 @@ public class GameManager : Singleton<GameManager>
 
         if (CurrentPlayer != null)
         {
-            if (CurrentPlayer.TryGetComponent(out PlayerModerator player))
+            if (CurrentPlayer.TryGetComponent(out PlayerHub player))
             {
                 if (player.Stats != null)
                 {

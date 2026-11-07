@@ -115,7 +115,7 @@ public abstract class BaseChest : MonoBehaviour, IInteractable
             return;
         }
         OnOpened();
-        PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+        PlayerHub player = FindAnyObjectByType<PlayerHub>();
         Open(player != null ? player.gameObject : null);
     }
 #endif

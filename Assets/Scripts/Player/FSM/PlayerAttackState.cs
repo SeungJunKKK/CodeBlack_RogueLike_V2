@@ -7,14 +7,14 @@ using UnityEngine;
 /// </summary>
 public abstract class PlayerAttackState : IState
 {
-    protected readonly PlayerModerator m_Player;
+    protected readonly PlayerHub m_Player;
     protected readonly string m_AnimName;
     protected float m_AttackTimer;
 
     protected readonly SkillType m_SkillType;
     protected bool m_CanCancel = false;
 
-    public PlayerAttackState(PlayerModerator player, string animName, float duration, SkillType skillType)
+    public PlayerAttackState(PlayerHub player, string animName, float duration, SkillType skillType)
     {
         m_Player = player;
         m_AnimName = animName;

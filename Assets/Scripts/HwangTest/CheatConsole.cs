@@ -114,7 +114,7 @@ public class CheatConsole : MonoBehaviour
 
         if (Keyboard.current.f10Key.wasPressedThisFrame) // 레벨업 이펙트 테스트용
         {
-            PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+            PlayerHub player = FindAnyObjectByType<PlayerHub>();
             if (player == null || player.Stats == null)
             {
                 Debug.LogWarning($"[Cheat] F10: 씬에 PlayerController 또는 PlayerStats가 없습니다.");
@@ -131,7 +131,7 @@ public class CheatConsole : MonoBehaviour
 
         if (Keyboard.current.f11Key.wasPressedThisFrame)
         {
-            PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+            PlayerHub player = FindAnyObjectByType<PlayerHub>();
             if (player == null || player.Stats == null)
             {
                 Debug.LogWarning($"[Cheat] F11: 씬에 PlayerController 또는 PlayerStats가 없습니다.");
@@ -146,7 +146,7 @@ public class CheatConsole : MonoBehaviour
 
         if (Keyboard.current.f12Key.wasPressedThisFrame)
         {
-            PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+            PlayerHub player = FindAnyObjectByType<PlayerHub>();
             if (player == null || player.Stats == null)
             {
                 Debug.LogWarning($"[Cheat] F12: 씬에 PlayerController 또는 PlayerStats가 없습니다.");
@@ -219,7 +219,7 @@ public class CheatConsole : MonoBehaviour
 
         if (Keyboard.current.digit2Key.wasPressedThisFrame)
         {
-            PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+            PlayerHub player = FindAnyObjectByType<PlayerHub>();
             if (player == null || player.Stats == null)
             {
                 Debug.LogWarning($"[Cheat] 숫자 2: 씬에 PlayerController 또는 PlayerStats가 없습니다.");
@@ -238,7 +238,7 @@ public class CheatConsole : MonoBehaviour
 
         if (Keyboard.current.digit3Key.wasPressedThisFrame)
         {
-            PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+            PlayerHub player = FindAnyObjectByType<PlayerHub>();
             if (player == null)
             {
                 Debug.LogWarning($"[Cheat] 숫자 3: 씬에 PlayerController가 없습니다.");
@@ -246,7 +246,7 @@ public class CheatConsole : MonoBehaviour
             else
             {
                 bool nextState = !player.IsDefending;
-                var prop = typeof(PlayerModerator).GetProperty("IsDefending");
+                var prop = typeof(PlayerHub).GetProperty("IsDefending");
                 if (prop != null)
                 {
                     prop.SetValue(player, nextState, null);
@@ -257,7 +257,7 @@ public class CheatConsole : MonoBehaviour
 
         if (Keyboard.current.digit4Key.wasPressedThisFrame)
         {
-            PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+            PlayerHub player = FindAnyObjectByType<PlayerHub>();
             if (player == null)
             {
                 Debug.LogWarning($"[Cheat] 숫자 4: 씬에 PlayerController가 없습니다.");

@@ -5,7 +5,7 @@ namespace Player.Commando
 {
     public class FullMetalJacketState : PlayerAttackState
     {
-        public FullMetalJacketState(PlayerModerator player, float duration)
+        public FullMetalJacketState(PlayerHub player, float duration)
             : base(player, "X_FullMetalJacket", duration, SkillType.Secondary_X) { }
 
         protected override void ExecuteShoot()

@@ -107,7 +107,7 @@ public class PurpleCircleEffect : MonoBehaviour, IPoolable
         {
             if (hits[i] == null) continue;
 
-            PlayerModerator player = hits[i].GetComponent<PlayerModerator>() ?? hits[i].GetComponentInParent<PlayerModerator>();
+            PlayerHub player = hits[i].GetComponent<PlayerHub>() ?? hits[i].GetComponentInParent<PlayerHub>();
 
             if (player != null)
             {

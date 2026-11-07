@@ -34,18 +34,18 @@ public abstract class ItemData : ScriptableObject
     public virtual void ApplyPassiveStat(PlayerStats stats, int stackCount) { }
 
     /// <summary> 2. 적에게 피해를 입힐 시점 (공격 적중 시 발동용) </summary>
-    public virtual void OnHitEnemy(PlayerModerator player, GameObject target, float damage, int stackCount) { }
+    public virtual void OnHitEnemy(PlayerHub player, GameObject target, float damage, int stackCount) { }
 
     /// <summary> 3. 적을 처치한 시점 (막타 시 발동용) </summary>
-    public virtual void OnKillEnemy(PlayerModerator player, GameObject target, int stackCount) { }
+    public virtual void OnKillEnemy(PlayerHub player, GameObject target, int stackCount) { }
 
     /// <summary> 4. 플레이어가 피해를 입을 시점 (피격 시 발동용) </summary>
-    public virtual void OnTakeDamage(PlayerModerator player, float damageTaken, int stackCount) { }
+    public virtual void OnTakeDamage(PlayerHub player, float damageTaken, int stackCount) { }
 
     /// <summary> 5. 플레이어가 기본 공격을 실행할 시점 (천공 분쇄기 등) </summary>
-    public virtual void OnBasicAttack(PlayerModerator player, int stackCount) { }
+    public virtual void OnBasicAttack(PlayerHub player, int stackCount) { }
 
     /// <summary> 6. 액티브(사용) 아이템을 발동할 시점 </summary>
     /// <returns>발동 성공 여부 (true면 성공하여 쿨타임이 돌기 시작함)</returns>
-    public virtual bool OnUse(PlayerModerator player) { return false; }
+    public virtual bool OnUse(PlayerHub player) { return false; }
 }

@@ -87,7 +87,7 @@ public class Laser : MonoBehaviour
                     // 널 체크 및 플레이어 컴포넌트 가져오기
                     for (int i = 0; i < hitCount; i++)
                     {
-                        PlayerModerator player = m_HitBuffer[i].GetComponent<PlayerModerator>() ?? m_HitBuffer[i].GetComponentInParent<PlayerModerator>();
+                        PlayerHub player = m_HitBuffer[i].GetComponent<PlayerHub>() ?? m_HitBuffer[i].GetComponentInParent<PlayerHub>();
 
                         if (player != null)
                         {

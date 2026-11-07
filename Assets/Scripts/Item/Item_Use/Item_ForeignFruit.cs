@@ -21,7 +21,7 @@ public class Item_ForeignFruit : ItemData
         cooldown = 40f; // 쿨타임 40초
     }
 
-    public override bool OnUse(PlayerModerator player)
+    public override bool OnUse(PlayerHub player)
     {
         if (player.TryGetComponent(out PlayerStats stats))
         {

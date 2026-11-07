@@ -8,7 +8,7 @@ namespace Player.Commando
         private int m_CurrentShotCount = 0;
         private bool m_IsSingleMode;
 
-        public SuppressiveBarrageState(PlayerModerator player, float duration)
+        public SuppressiveBarrageState(PlayerHub player, float duration)
             : base(player, "", duration, SkillType.Ultimate_V) { }
 
         public override void Enter()

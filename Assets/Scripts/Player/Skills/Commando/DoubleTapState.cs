@@ -8,7 +8,7 @@ namespace Player.Commando
         private readonly float m_TotalDuration;
 
 
-        public DoubleTapState(PlayerModerator player, float duration)
+        public DoubleTapState(PlayerHub player, float duration)
             : base(player, "Z_DoubleTap", duration, SkillType.Primary_Z)
         {
             m_TotalDuration = duration;

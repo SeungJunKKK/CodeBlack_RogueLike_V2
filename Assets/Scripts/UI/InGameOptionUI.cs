@@ -23,7 +23,7 @@ public class InGameOptionUI : MonoBehaviour
     [Header("Title Scene Name")]
     [SerializeField] private string titleSceneName = "TitleScene";
 
-    private PlayerModerator m_Player;
+    private PlayerHub m_Player;
 
     private void Awake()
     {
@@ -41,7 +41,7 @@ public class InGameOptionUI : MonoBehaviour
 
     private void Start()
     {
-        m_Player = Object.FindAnyObjectByType<PlayerModerator>();
+        m_Player = Object.FindAnyObjectByType<PlayerHub>();
 
         CloseAllPanels();
         Time.timeScale = 1f;

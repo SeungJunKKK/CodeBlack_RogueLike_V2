@@ -42,7 +42,7 @@ public class Projectile : MonoBehaviour, IPoolable
 
                 if (finalInfo.Attacker != null)
                 {
-                    PlayerModerator player = finalInfo.Attacker.GetComponent<PlayerModerator>();
+                    PlayerHub player = finalInfo.Attacker.GetComponent<PlayerHub>();
                     if (player != null)
                     {
                         player.OnEnemyHit(other.gameObject, finalInfo.Amount);

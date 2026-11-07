@@ -55,7 +55,7 @@ public class SaveLoadManager : Singleton<SaveLoadManager>
 
         CurrentRun.PlayTime = DifficultyManager.Instance.ElapsedSeconds;
 
-        PlayerModerator player = FindAnyObjectByType<PlayerModerator>();
+        PlayerHub player = FindAnyObjectByType<PlayerHub>();
         if (player != null && player.Stats != null)
         {
             CurrentRun.CurrentLevel = player.Stats.CurrentLevel;

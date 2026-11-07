@@ -297,7 +297,7 @@ public class ProvidenceAI : EnemyBase
             Collider2D col = m_HitBuffer[i];
 
             // 💡 IDamageable 대신 PlayerController를 찾도록 수정
-            PlayerModerator player = col.GetComponent<PlayerModerator>() ?? col.GetComponentInParent<PlayerModerator>();
+            PlayerHub player = col.GetComponent<PlayerHub>() ?? col.GetComponentInParent<PlayerHub>();
 
             if (player != null)
             {

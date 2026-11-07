@@ -3,12 +3,12 @@ using UnityEngine;
 
 public class PlayerDeathState : IState
 {
-    private readonly PlayerModerator m_Player;
+    private readonly PlayerHub m_Player;
     private readonly float m_DeathDuration = 5.0f; 
     private float m_Timer;
     private bool m_IsSceneTransitionTriggered;
 
-    public PlayerDeathState(PlayerModerator player)
+    public PlayerDeathState(PlayerHub player)
     {
         m_Player = player;
     }

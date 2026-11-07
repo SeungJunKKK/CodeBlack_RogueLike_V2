@@ -3,12 +3,12 @@ using UnityEngine;
 
 public class PlayerAnimationReceiver : MonoBehaviour
 {
-    private PlayerModerator m_Player;
+    private PlayerHub m_Player;
     private PlayerInventory m_Inventory;
 
     private void Awake()
     {
-        m_Player = GetComponentInParent<PlayerModerator>();
+        m_Player = GetComponentInParent<PlayerHub>();
         m_Inventory = GetComponentInParent<PlayerInventory>();
     }
 

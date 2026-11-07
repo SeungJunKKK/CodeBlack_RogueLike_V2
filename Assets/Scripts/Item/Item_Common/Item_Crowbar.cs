@@ -14,7 +14,7 @@ public class Item_Crowbar : ItemData
         maxStack = 0; // 무제한
     }
 
-    public override void OnHitEnemy(PlayerModerator player, GameObject target, float damage, int stackCount)
+    public override void OnHitEnemy(PlayerHub player, GameObject target, float damage, int stackCount)
     {
         if (target.TryGetComponent(out EnemyBase enemy))
         {
