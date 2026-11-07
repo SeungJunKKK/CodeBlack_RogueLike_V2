@@ -11,7 +11,7 @@ public class LaserCollision : MonoBehaviour
 
     private float m_DamageTimer = 0f;
     private bool m_IsPlayerInside = false;
-    private PlayerModerator m_TargetPlayer;
+    private PlayerHub m_TargetPlayer;
 
     public void SetDamage(float damage) => m_BeamDamage = damage;
 
@@ -45,7 +45,7 @@ public class LaserCollision : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        PlayerModerator player = collision.GetComponent<PlayerModerator>() ?? collision.GetComponentInParent<PlayerModerator>();
+        PlayerHub player = collision.GetComponent<PlayerHub>() ?? collision.GetComponentInParent<PlayerHub>();
         if (player != null)
         {
             m_IsPlayerInside = true;
@@ -56,7 +56,7 @@ public class LaserCollision : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        PlayerModerator player = collision.GetComponent<PlayerModerator>() ?? collision.GetComponentInParent<PlayerModerator>();
+        PlayerHub player = collision.GetComponent<PlayerHub>() ?? collision.GetComponentInParent<PlayerHub>();
         if (player != null && player == m_TargetPlayer)
         {
             m_IsPlayerInside = false;

@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Ukulele", menuName = "Items/UnCommon/Ukulele")]
 public class Item_Ukulele : ItemData
 {
-    public override void OnHitEnemy(PlayerModerator player, GameObject target, float damage, int stackCount)
+    public override void OnHitEnemy(PlayerHub player, GameObject target, float damage, int stackCount)
     {
         if (Random.value <= 0.2f)
         {

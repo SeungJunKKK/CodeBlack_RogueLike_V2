@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class PlayerFallState : IState
 {
-    private PlayerModerator m_Player;
+    private PlayerHub m_Player;
     private int m_PlayerLayer;
     private bool m_IsPassingThrough;
 
-    public PlayerFallState(PlayerModerator player) { this.m_Player = player; }
+    public PlayerFallState(PlayerHub player) { this.m_Player = player; }
 
     public void Enter()
     {

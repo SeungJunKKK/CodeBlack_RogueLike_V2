@@ -94,11 +94,11 @@ public class BlueWurmProjectile : MonoBehaviour
                 continue;
             }
 
-            PlayerModerator player = hitCollider.GetComponent<PlayerModerator>();
+            PlayerHub player = hitCollider.GetComponent<PlayerHub>();
 
             if (player == null)
             {
-                player = hitCollider.GetComponentInParent<PlayerModerator>();
+                player = hitCollider.GetComponentInParent<PlayerHub>();
             }
 
             if (player == null)

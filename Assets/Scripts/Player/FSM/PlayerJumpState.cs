@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class PlayerJumpState : IState
 {
-    private PlayerModerator m_Player;
+    private PlayerHub m_Player;
 
-    public PlayerJumpState(PlayerModerator player) { this.m_Player = player; }
+    public PlayerJumpState(PlayerHub player) { this.m_Player = player; }
 
     public void Enter()
     {

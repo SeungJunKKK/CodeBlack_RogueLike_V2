@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class PlayerHitbox : MonoBehaviour
 {
-    public PlayerModerator Player; 
+    public PlayerHub Player; 
     public float DamageMultiplier = 1.0f;
 
     private void OnTriggerEnter2D(Collider2D collision)

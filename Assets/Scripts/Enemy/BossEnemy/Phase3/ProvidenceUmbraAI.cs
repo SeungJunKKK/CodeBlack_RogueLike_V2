@@ -220,7 +220,7 @@ public class ProvidenceUmbraAI : MonoBehaviour
         for (int i = 0; i < hitCount; i++)
         {
             Collider2D col = m_HitBuffer[i];
-            PlayerModerator player = col.GetComponent<PlayerModerator>() ?? col.GetComponentInParent<PlayerModerator>();
+            PlayerHub player = col.GetComponent<PlayerHub>() ?? col.GetComponentInParent<PlayerHub>();
 
             if (player != null)
             {

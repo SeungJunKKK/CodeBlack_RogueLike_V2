@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class PlayerIdleState : IState
 {
-    private PlayerModerator m_Player;
+    private PlayerHub m_Player;
 
-    public PlayerIdleState(PlayerModerator player)
+    public PlayerIdleState(PlayerHub player)
     {
         this.m_Player = player;
     }

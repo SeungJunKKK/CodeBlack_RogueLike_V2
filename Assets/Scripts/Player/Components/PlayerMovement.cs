@@ -9,7 +9,7 @@ namespace Player.Components
     public class PlayerMovement : MonoBehaviour
     {
         private Rigidbody2D m_Rb;
-        private PlayerModerator m_Player;
+        private PlayerHub m_Player;
 
         private readonly Vector2 m_GroundBoxSize = new Vector2(0.4f, 0.1f);
         private const float GroundCheckDistance = 0.2f;
@@ -20,8 +20,26 @@ namespace Player.Components
         private void Awake()
         {
             m_Rb = GetComponent<Rigidbody2D>();
-            m_Player = GetComponent<PlayerModerator>();
+            m_Player = GetComponent<PlayerHub>();
         }
+        private void OnEnable()
+        {
+            EventBus.Subscribe<PlayerKnockbackEvent>(OnPlayerKnockback);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<PlayerKnockbackEvent>(OnPlayerKnockback);
+        }
+
+        private void FixedUpdate()
+        {
+            if (m_Rb.linearVelocity.y < -m_Player.MaxFallSpeed)
+            {
+                m_Rb.linearVelocity = new Vector2(m_Rb.linearVelocity.x, -m_Player.MaxFallSpeed);
+            }
+        }
+
 
         // ==========================================
         //  이동 명령
@@ -116,6 +134,45 @@ namespace Player.Components
             int layerMask = 1 << oneWayLayer;
             Collider2D hit = Physics2D.OverlapBox(playerCol.bounds.center, playerCol.bounds.size, 0f, layerMask);
             return hit != null;
+        }
+
+        // ==========================================
+        //  넉백 처리
+        // ==========================================
+
+        /// <summary>
+        /// 넉백 이벤트 발생 시 실행되는 물리 반응입니다.
+        /// </summary>
+        private void OnPlayerKnockback(PlayerKnockbackEvent e)
+        {
+            if (m_Player.IsInvincible) return;
+
+            Vector2 finalKnockback = Vector2.zero;
+
+            if (Mathf.Abs(e.HitDirection.x) > Mathf.Abs(e.HitDirection.y))
+            {
+                // 좌/우 타격
+                float pushDirX = Mathf.Sign(e.HitDirection.x);
+                finalKnockback = new Vector2(pushDirX, 0.3f).normalized * e.KnockbackForce;
+            }
+            else
+            {
+                // 위/아래 타격
+                if (e.HitDirection.y > 0)
+                {
+                    finalKnockback = new Vector2(0f, 1f) * e.KnockbackForce;
+                }
+                else
+                {
+                    float backwardDir = (transform.position.x > e.AttackerPosX) ? 1f : -1f;
+                    finalKnockback = new Vector2(backwardDir, 0.5f).normalized * e.KnockbackForce;
+                }
+            }
+
+            m_Rb.linearVelocity = Vector2.zero;
+            m_Rb.AddForce(finalKnockback, ForceMode2D.Impulse);
+
+            //Todo : 플레이어 스턴 
         }
 
         // ==========================================

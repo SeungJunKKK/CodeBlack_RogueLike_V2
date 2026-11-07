@@ -41,7 +41,7 @@ public class EnemyBullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        PlayerModerator player = collision.GetComponent<PlayerModerator>() ?? collision.GetComponentInParent<PlayerModerator>();
+        PlayerHub player = collision.GetComponent<PlayerHub>() ?? collision.GetComponentInParent<PlayerHub>();
         int hitLayer = collision.gameObject.layer;
         if (player != null)
         {

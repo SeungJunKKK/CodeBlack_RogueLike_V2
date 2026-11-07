@@ -5,7 +5,7 @@ using UnityEngine;
 public class PlayerSkillUI : MonoBehaviour
 {
     [SerializeField] private List<SkillSlotUI> skillSlots;
-    private PlayerModerator player;
+    private PlayerHub player;
     private bool isUIInitialized = false;
 
     private void Start()
@@ -46,7 +46,7 @@ public class PlayerSkillUI : MonoBehaviour
     {
         if (player == null)
         {
-            player = FindAnyObjectByType<PlayerModerator>();
+            player = FindAnyObjectByType<PlayerHub>();
         }
     }
 

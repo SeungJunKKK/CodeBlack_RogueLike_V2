@@ -21,7 +21,7 @@ public class Item_HeavenCracker : ItemData
         maxStack = 4; 
     }
 
-    public override void OnBasicAttack(PlayerModerator player, int stackCount)
+    public override void OnBasicAttack(PlayerHub player, int stackCount)
     {
         if (!player.TryGetComponent(out HeavenCrackerTracker tracker))
         {
@@ -48,7 +48,7 @@ public class Item_HeavenCracker : ItemData
         }
     }
 
-    private void FireDrill(PlayerModerator player)
+    private void FireDrill(PlayerHub player)
     {
         Vector2 origin = player.MuzzlePos.position;
         Vector2 direction = player.IsFacingRight ? Vector2.right : Vector2.left;

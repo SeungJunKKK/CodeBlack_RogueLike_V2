@@ -2,7 +2,7 @@
 using Player.Components;
 using UnityEngine;
 
-public class CommandoController : PlayerModerator
+public class CommandoController : PlayerHub
 {
     [Header("Item Test")]
     public bool IsBarrageMode = false;

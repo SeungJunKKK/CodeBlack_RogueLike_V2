@@ -5,12 +5,12 @@ using UnityEngine.Tilemaps;
 
 public class PlayerClimbState : IState
 {
-    private PlayerModerator m_Player;
+    private PlayerHub m_Player;
     private Collider2D m_LadderCollider;
     private float m_OriginalGravity;
     private int m_PlayerLayer;
 
-    public PlayerClimbState(PlayerModerator player, Collider2D ladderCollider)
+    public PlayerClimbState(PlayerHub player, Collider2D ladderCollider)
     {
         m_Player = player;
         m_LadderCollider = ladderCollider;

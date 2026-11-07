@@ -3,9 +3,9 @@ using UnityEngine;
 
 public class PlayerWalkState : IState
 {
-    private readonly PlayerModerator m_Player;
+    private readonly PlayerHub m_Player;
 
-    public PlayerWalkState(PlayerModerator player)
+    public PlayerWalkState(PlayerHub player)
     {
         this.m_Player = player;
     }

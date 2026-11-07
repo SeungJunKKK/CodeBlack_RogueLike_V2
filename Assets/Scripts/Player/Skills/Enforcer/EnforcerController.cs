@@ -1,7 +1,7 @@
 ﻿using Player.Components;
 using UnityEngine;
 
-public class EnforcerController : PlayerModerator
+public class EnforcerController : PlayerHub
 {
     protected override void UpdateFacingDirection()
     {
@@ -71,7 +71,7 @@ public class EnforcerController : PlayerModerator
             shotgunState.FireShotgun();
         }
     }
-    protected override void OnBlockSuccess(DamageInfo info)
+    public override void OnBlockSuccess(DamageInfo info)
     {
         //base.OnBlockSuccess(info);
 

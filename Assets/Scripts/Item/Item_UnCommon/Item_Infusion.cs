@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Infusion", menuName = "Items/UnCommon/Infusion")]
 public class Item_Infusion : ItemData
 {
-    public override void OnKillEnemy(PlayerModerator player, GameObject target, int stackCount)
+    public override void OnKillEnemy(PlayerHub player, GameObject target, int stackCount)
     {
         // 1개면 1.0, 2개면 1.5, 3개면 2.0 증가
         float bonusHealth = 0.5f + (0.5f * stackCount);

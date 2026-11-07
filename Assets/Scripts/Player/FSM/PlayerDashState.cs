@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class PlayerDashState : IState
 {
-    private readonly PlayerModerator m_Player;
+    private readonly PlayerHub m_Player;
     private float m_DashTimer;
     private Vector2 m_DashDirection;
 
-    public PlayerDashState(PlayerModerator player)
+    public PlayerDashState(PlayerHub player)
     {
         this.m_Player = player;
     }

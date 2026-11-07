@@ -60,7 +60,7 @@ public class BossSpreadingEffect : MonoBehaviour
     {
         if (!m_IsInitialized) return;
 
-        PlayerModerator player = collision.GetComponent<PlayerModerator>() ?? collision.GetComponentInParent<PlayerModerator>();
+        PlayerHub player = collision.GetComponent<PlayerHub>() ?? collision.GetComponentInParent<PlayerHub>();
         if (player != null)
         {
             player.TakeDamage(new DamageInfo

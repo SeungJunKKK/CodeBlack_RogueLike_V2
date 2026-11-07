@@ -18,7 +18,7 @@ namespace Player.Components
     /// </summary>
     public class PlayerCombat : MonoBehaviour
     {
-        private PlayerModerator m_Player;
+        private PlayerHub m_Player;
         private PlayerStats m_Stats;
 
         private int m_ScanLayerMask;
@@ -30,7 +30,7 @@ namespace Player.Components
 
         private void Awake()
         {
-            m_Player = GetComponent<PlayerModerator>();
+            m_Player = GetComponent<PlayerHub>();
             m_Stats = GetComponent<PlayerStats>();
             m_ScanLayerMask = LayerMask.GetMask("Enemy", "FlyingEnemy", "Ground", "OneWayGround", "Wall", "Default");
             m_EnemyLayerMask = LayerMask.GetMask("Enemy", "FlyingEnemy");
@@ -80,9 +80,104 @@ namespace Player.Components
             damageable.TakeDamage(info);
             if (info.CanProc && target != null)
             {
-                m_Player.OnEnemyHit(target, info.Amount);
+                OnEnemyHit(target, info.Amount);
             }
         }
+
+
+        //======================================================
+        //피격, 방어, 사망 판정 
+        //======================================================
+        /// <summary>
+        /// Applies the specified damage information.
+        /// </summary>
+        /// <param name="info">Damage information to apply.</param>
+        public void TakeDamage(DamageInfo info)
+        {
+            if (m_Player.CurrentState is PlayerDeathState || m_Player.IsInvincible)
+            {
+                return;
+            }
+
+            //방패 방어 모드 (전방 타격 무효)
+            if (m_Player.IsDefending)
+            {
+                bool hasHorizontalComponent = Mathf.Abs(info.HitDirection.x) > 0.01f;
+                bool isAttackFromFront = !hasHorizontalComponent ||
+                                  (m_Player.IsFacingRight && info.HitDirection.x < 0) ||
+                                  (!m_Player.IsFacingRight && info.HitDirection.x > 0);
+
+                if (isAttackFromFront && !info.IsUnblockable)
+                {
+                    Debug.Log($"<color=cyan>[방어 성공]</color> 방패로 데미지 {info.Amount:F1}를 막아냈습니다!");
+                    EventBus.Publish<PlayerBlockSuccessEvent>(new PlayerBlockSuccessEvent
+                    {
+                        BlockedAmount = info.Amount,
+                        HitPoint = m_Player.transform.position + new Vector3(0, 1f, 0)
+                    });
+
+                    m_Player.OnBlockSuccess(info);
+                    return;
+                }
+            }
+            float finalDamage = info.Amount;
+            if (m_Player.Inventory != null)
+            {
+                m_Player.Inventory.OnTakeDamageTrigger(finalDamage);
+            }
+
+            if (m_Player.Stats != null)
+            {
+                m_Player.Stats.CurrentHealth -= finalDamage;
+                m_Player.Stats.CurrentHealth = Mathf.Max(0f, m_Player.Stats.CurrentHealth);
+
+                Debug.Log($"[Player] 피격! 받은 데미지: {finalDamage:F1} / " +
+                    $"남은 체력: {m_Player.Stats.CurrentHealth:F1} " +
+                    $"/ 최대 체력: {m_Player.Stats.MaxHealth.Value:F1}");
+
+                EventBus.Publish<PlayerDamagedEvent>(new PlayerDamagedEvent
+                {
+                    CurrentHp = m_Player.Stats.CurrentHealth,
+                    MaxHp = m_Player.Stats.MaxHealth.Value
+                });
+
+                if (m_Player.Stats.CurrentHealth <= 0f)
+                {
+                    m_Player.Die();
+                }
+            }
+        }
+
+        /// <summary>
+        ///방향 정보 없이 순수 데미지만 넣는 함수 , 방어 판정은 하지 않음, -> 치트 디버그 사용 
+        ///
+        public void TakeDamage(float incomingDamage)
+        {
+            TakeDamage(new DamageInfo { Amount = incomingDamage, IsUnblockable = true });
+        }
+
+        /// <summary>
+        /// 히트박스 제어 
+        /// </summary>
+        public void EnableHitbox()
+        {
+            if (m_Player.MeleeCollider != null)
+            {
+                m_Player.MeleeCollider.enabled = true;
+            }
+            else
+            {
+                Debug.LogWarning("[PlayerCombat] MeleeCollider가 인스펙터에 할당되지 않았습니다");
+            }
+        }
+        public void DisableHitbox()
+        {
+            if (m_Player.MeleeCollider != null)
+            {
+                m_Player.MeleeCollider.enabled = false;
+            }
+        }
+
 
         // ==========================================
         //  판정 스캔
@@ -158,6 +253,32 @@ namespace Player.Components
         private bool IsTerrainLayer(int layer)
         {
             return layer == m_GroundLayer || layer == m_WallLayer || layer == m_DefaultLayer || layer == m_OneWayLayer;
+        }
+
+        // ==========================================
+        //  적 타격·처치 중계
+        // ==========================================
+
+        /// <summary>
+        /// 적을 타격했을 때 호출합니다.
+        /// </summary>
+        public void OnEnemyHit(GameObject target, float damage)
+        {
+            if (m_Player.Inventory != null)
+            {
+                m_Player.Inventory.OnHitEnemyTrigger(target, damage);
+            }
+        }
+
+        /// <summary>
+        /// 적을 처치했을 때 호출합니다.
+        /// </summary>
+        public void OnEnemyKilled(GameObject target)
+        {
+            if (m_Player.Inventory != null)
+            {
+                m_Player.Inventory.OnKillEnemyTrigger(target);
+            }
         }
     }
 }
