@@ -1,0 +1,67 @@
+using UnityEngine;
+
+namespace Player.Skills
+{
+    /// <summary>
+    /// 스캔 판정 방식 종류 
+    /// </summary>
+    public enum EScanType
+    {
+        ENone,
+        ELinearSingle,
+        ELinearMulti,
+        EBoxDirection,
+        EBoxOverlap,
+        ECircleOverlap,
+        EProjectile
+    }
+    
+    /// <summary>
+    /// ScriptableObject : 스킬 데이터의 출처
+    /// 슬롯, 이펙트,수치,모듈 참조 관리  
+    /// </summary>
+    [CreateAssetMenu(fileName = "SkillDefinition", menuName = "Player/Skill Definition")]
+    public class SkillDefinition : ScriptableObject
+    {
+        [Header("Skill Info")]
+        public SkillType SlotType;
+        public string SkillName;
+        [TextArea] public string Description;
+        public Sprite Icon;
+
+        [Header("Module")]
+        public GameObject SkillModulePrefab;
+
+        [Header("Timing")]
+        public float BaseDuration = 0.4f;
+        public float CooldownOverride = -1f;
+
+        [Header("Presentation")]
+        public string AnimationName;
+        public string SFXAddress;
+        
+        [Header("Combat Data")]
+        public EScanType ScanType = EScanType.ENone;
+        public float DamageMultiplier = 1f;
+        public float Range = 30f;
+        public float KnockbackForce = 0.1f;
+        public float HitShakeForceOnHit = 0.01f;
+        public float HitShakeForceOnMiss = 0.01f;
+        public float HitStopDuration = 0.05f;
+
+        [Header("Projectile Optional")]
+        public GameObject ProjectilePrefab;
+        
+        /// <summary>
+        /// 스킬 모듈 프리팹에서 모듈 템플릿 컴포넌트를 가져옵니다.
+        /// </summary>
+        public PlayerSkillModule GetModuleTemplate()
+        {
+            if (SkillModulePrefab == null)
+            {
+                return null;
+            }
+            return SkillModulePrefab.GetComponent<PlayerSkillModule>();
+        }
+    }
+}
