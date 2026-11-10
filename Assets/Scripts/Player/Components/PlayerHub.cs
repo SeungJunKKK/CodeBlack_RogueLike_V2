@@ -1,5 +1,6 @@
 ﻿using Cinemachine;
 using UnityEngine;
+using Player.Skills;
 
 namespace Player.Components
 {
@@ -17,23 +18,24 @@ namespace Player.Components
     public class PlayerHub : MonoBehaviour, IDamageable
     {
         [Header("Survivor Data")]
-        [SerializeField] private SurvivorData survivorData;
-        public SurvivorData SurvivorData => survivorData;
+        [SerializeField] private SurvivorData m_SurvivorData;
+        public SurvivorData SurvivorData => m_SurvivorData;
         protected IState m_CurrentState;
 
-        private PlayerInventory m_inventory;
+        private PlayerInventory m_Inventory;
 
         public PlayerMovement Movement { get; private set; }
         public PlayerCombat Combat { get; private set; }
         public PlayerFeedback Feedback { get; private set; }
+        public PlayerSkillCaster SkillCaster { get; private set; }
         public PlayerStats Stats { get; private set; }
         public Rigidbody2D Rb { get; private set; }
         public Animator Anim { get; private set; }
-        public bool IsInvincible { get; set; } = false;
+        
+        public bool IsInvincible { get; set; }
         public int OriginalLayer { get; private set; }
-
         public IState CurrentState => m_CurrentState;
-        public PlayerInventory Inventory => m_inventory;
+        public PlayerInventory Inventory => m_Inventory;
 
         public virtual IState GetPrimaryAttackState() { return null; }
         public virtual IState GetSecondaryAttackState() { return null; }
@@ -43,7 +45,7 @@ namespace Player.Components
         public SpriteRenderer SpriteRendererComponent { get; private set; }
 
         [Header("Defense System")]
-        public bool IsDefending { get; protected set; } = false;
+        public bool IsDefending { get; protected set; }
 
         [Header("Player Stats")]
         public float JumpForce = 5f;
@@ -101,7 +103,7 @@ namespace Player.Components
             CooldownManager = GetComponent<SkillCooldownManager>();
             OriginalLayer = gameObject.layer;
             Stats = GetComponent<PlayerStats>();
-            m_inventory = GetComponent<PlayerInventory>();
+            m_Inventory = GetComponent<PlayerInventory>();
             Input = GetComponent<PlayerInput>();
             Movement = GetComponent<PlayerMovement>();
             Combat = GetComponent<PlayerCombat>();
@@ -131,7 +133,15 @@ namespace Player.Components
                 Debug.LogWarning("[PlayerHub] PlayerFeedback이 프리팹에 없어 런타임에 추가됬습니다.");
             }
 
+            SkillCaster = GetComponent<PlayerSkillCaster>();
+            if (SkillCaster == null)
+            {
+                SkillCaster = gameObject.AddComponent<PlayerSkillCaster>();
+                Debug.LogWarning("[PlayerHub] PlayerSKillCast가 프리팹에 없어 런타임에 추가됬습니다.");
+            }
             Feedback.Setup(ImpulseSource, FeetPos, DustAddress);
+            SkillCaster.Initialize(this);
+            
 
             if (DifficultyManager.Instance.SelectedDifficulty == EGameDifficulty.Drizzle)
             {
@@ -165,7 +175,11 @@ namespace Player.Components
             // Z 스킬 (Primary Attack)
             if (Input.IsPrimaryAttackPressed && CooldownManager.IsSkillReady(SkillType.Primary_Z))
             {
-                IState state = GetPrimaryAttackState();
+                IState state = SkillCaster.CreateState(SkillType.Primary_Z);
+                if (state == null)
+                {
+                    state = GetPrimaryAttackState();
+                }
                 if (state != null)
                 {
                     ChangeState(state);
@@ -176,7 +190,11 @@ namespace Player.Components
             // X 스킬 (Secondary Attack)
             if (Input.IsSecondaryAttackPressed && CooldownManager.IsSkillReady(SkillType.Secondary_X))
             {
-                IState state = GetSecondaryAttackState();
+                IState state = SkillCaster.CreateState(SkillType.Secondary_X);
+                if (state == null)
+                {
+                    state = GetSecondaryAttackState();
+                }
                 if (state != null)
                 {
                     ChangeState(state);
@@ -187,7 +205,11 @@ namespace Player.Components
             // C 스킬 (Utility Skill)
             if (Input.IsUtilitySkillPressed && CooldownManager.IsSkillReady(SkillType.Utility_C))
             {
-                IState state = GetUtilitySkillState();
+                IState state = SkillCaster.CreateState(SkillType.Utility_C);
+                if (state == null)
+                {
+                    state = GetUtilitySkillState();
+                }
                 if (state != null)
                 {
                     ChangeState(state);
@@ -198,7 +220,11 @@ namespace Player.Components
             // V 스킬 (Ultimate Skill)
             if (Input.IsUltimateSkillPressed && CooldownManager.IsSkillReady(SkillType.Ultimate_V))
             {
-                IState state = GetUltimateSkillState();
+                IState state = SkillCaster.CreateState(SkillType.Ultimate_V);
+                if (state == null)
+                {
+                    state = GetUltimateSkillState();
+                }
                 if (state != null)
                 {
                     ChangeState(state);

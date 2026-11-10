@@ -264,7 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2864649ded400b2429ba469fbb70ec26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnforcerController
-  survivorData: {fileID: 11400000, guid: f7cf0846b18963b45a8baaf60765b235, type: 2}
+  m_SurvivorData: {fileID: 11400000, guid: f7cf0846b18963b45a8baaf60765b235, type: 2}
   JumpForce: 10
   MaxFallSpeed: 10
   m_ShieldSlamDustPrefab: {fileID: 6617527614754990104, guid: d358fb4a42f1f334cac7d3f2c4b014bb, type: 3}

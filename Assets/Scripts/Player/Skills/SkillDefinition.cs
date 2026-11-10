@@ -7,13 +7,13 @@ namespace Player.Skills
     /// </summary>
     public enum EScanType
     {
-        ENone,
-        ELinearSingle,
-        ELinearMulti,
-        EBoxDirection,
-        EBoxOverlap,
-        ECircleOverlap,
-        EProjectile
+        None,
+        LinearSingle,
+        LinearMulti,
+        BoxDirection,
+        BoxOverlap,
+        CircleOverlap,
+        Projectile
     }
     
     /// <summary>
@@ -41,7 +41,7 @@ namespace Player.Skills
         public string SFXAddress;
         
         [Header("Combat Data")]
-        public EScanType ScanType = EScanType.ENone;
+        public EScanType ScanType = EScanType.None;
         public float DamageMultiplier = 1f;
         public float Range = 30f;
         public float KnockbackForce = 0.1f;

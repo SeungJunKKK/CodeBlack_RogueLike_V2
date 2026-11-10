@@ -140,7 +140,7 @@ public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
         float explosionRadius = 2.5f;
 
         int enemyLayer = LayerMask.GetMask("Enemy", "FlyingEnemy");
-        Collider2D[] hits = m_Combat.OverlapCircleHitScan(transform.position, 2.5f);
+        Collider2D[] hits = m_Combat.OverlapCircleHitScan(transform.position, explosionRadius);
         foreach (var hit in hits)
         {
             IDamageable damageable = hit.GetComponent<IDamageable>();
