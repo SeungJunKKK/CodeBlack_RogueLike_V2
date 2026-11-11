@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Player.Core;
+using UnityEngine;
 
 public class EnforcerGrenadeState : IState
 {
@@ -24,7 +25,7 @@ public class EnforcerGrenadeState : IState
         m_Player.Anim.speed = attackSpeed;
         m_Player.Anim.Play("Grenade_Explosion");
 
-        m_Player.CooldownManager.UseSkill(SkillType.Ultimate_V);
+        m_Player.CooldownManager.UseSkill(ESkillType.Ultimate_V);
     }
 
     public void Update()

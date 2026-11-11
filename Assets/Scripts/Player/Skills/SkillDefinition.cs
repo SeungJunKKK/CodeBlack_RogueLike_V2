@@ -1,3 +1,4 @@
+using Player.Core;
 using UnityEngine;
 
 namespace Player.Skills
@@ -24,7 +25,7 @@ namespace Player.Skills
     public class SkillDefinition : ScriptableObject
     {
         [Header("Skill Info")]
-        public SkillType SlotType;
+        public ESkillType SlotType;
         public string SkillName;
         [TextArea] public string Description;
         public Sprite Icon;

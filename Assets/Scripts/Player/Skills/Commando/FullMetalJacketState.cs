@@ -1,4 +1,6 @@
 ﻿using Player.Components;
+using Player.Core;
+using Player.FSM;
 using UnityEngine;
 
 namespace Player.Commando
@@ -6,7 +8,7 @@ namespace Player.Commando
     public class FullMetalJacketState : PlayerAttackState
     {
         public FullMetalJacketState(PlayerHub player, float duration)
-            : base(player, "X_FullMetalJacket", duration, SkillType.Secondary_X) { }
+            : base(player, "X_FullMetalJacket", duration, ESkillType.Secondary_X) { }
 
         protected override void ExecuteShoot()
         {

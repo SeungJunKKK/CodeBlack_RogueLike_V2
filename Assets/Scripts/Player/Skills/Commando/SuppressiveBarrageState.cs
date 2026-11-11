@@ -1,4 +1,6 @@
 ﻿using Player.Components;
+using Player.Core;
+using Player.FSM;
 using UnityEngine;
 
 namespace Player.Commando
@@ -9,7 +11,7 @@ namespace Player.Commando
         private bool m_IsSingleMode;
 
         public SuppressiveBarrageState(PlayerHub player, float duration)
-            : base(player, "", duration, SkillType.Ultimate_V) { }
+            : base(player, "", duration, ESkillType.Ultimate_V) { }
 
         public override void Enter()
         {

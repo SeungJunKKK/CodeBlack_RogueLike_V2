@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Player.Core;
+using UnityEngine;
 
 public class EnforcerToggleShieldState : IState
 {
@@ -30,7 +31,7 @@ public class EnforcerToggleShieldState : IState
             m_Player.ToggleShieldStance(); 
         }
 
-        m_Player.CooldownManager.UseSkill(SkillType.Utility_C);
+        m_Player.CooldownManager.UseSkill(ESkillType.Utility_C);
     }
 
     public void Update()

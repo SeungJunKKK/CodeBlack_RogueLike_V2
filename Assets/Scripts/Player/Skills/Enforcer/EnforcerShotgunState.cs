@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using Player.Components;
+using Player.Core;
 
 public class EnforcerShotgunState : IState
 {
@@ -29,7 +30,7 @@ public class EnforcerShotgunState : IState
         {
             m_Player.Anim.Play("Enforcer_Attack");
         }
-        m_Player.CooldownManager.UseSkill(SkillType.Primary_Z);
+        m_Player.CooldownManager.UseSkill(ESkillType.Primary_Z);
     }
 
     public void FireShotgun()

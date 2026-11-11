@@ -1,4 +1,6 @@
 ﻿using Cinemachine;
+using Player.Core;
+using Player.FSM;
 using UnityEngine;
 using Player.Skills;
 
@@ -173,9 +175,9 @@ namespace Player.Components
         public bool TryHandleSkillInput()
         {
             // Z 스킬 (Primary Attack)
-            if (Input.IsPrimaryAttackPressed && CooldownManager.IsSkillReady(SkillType.Primary_Z))
+            if (Input.IsPrimaryAttackPressed && CooldownManager.IsSkillReady(ESkillType.Primary_Z))
             {
-                IState state = SkillCaster.CreateState(SkillType.Primary_Z);
+                IState state = SkillCaster.CreateState(ESkillType.Primary_Z);
                 if (state == null)
                 {
                     state = GetPrimaryAttackState();
@@ -188,9 +190,9 @@ namespace Player.Components
             }
 
             // X 스킬 (Secondary Attack)
-            if (Input.IsSecondaryAttackPressed && CooldownManager.IsSkillReady(SkillType.Secondary_X))
+            if (Input.IsSecondaryAttackPressed && CooldownManager.IsSkillReady(ESkillType.Secondary_X))
             {
-                IState state = SkillCaster.CreateState(SkillType.Secondary_X);
+                IState state = SkillCaster.CreateState(ESkillType.Secondary_X);
                 if (state == null)
                 {
                     state = GetSecondaryAttackState();
@@ -203,9 +205,9 @@ namespace Player.Components
             }
 
             // C 스킬 (Utility Skill)
-            if (Input.IsUtilitySkillPressed && CooldownManager.IsSkillReady(SkillType.Utility_C))
+            if (Input.IsUtilitySkillPressed && CooldownManager.IsSkillReady(ESkillType.Utility_C))
             {
-                IState state = SkillCaster.CreateState(SkillType.Utility_C);
+                IState state = SkillCaster.CreateState(ESkillType.Utility_C);
                 if (state == null)
                 {
                     state = GetUtilitySkillState();
@@ -218,9 +220,9 @@ namespace Player.Components
             }
 
             // V 스킬 (Ultimate Skill)
-            if (Input.IsUltimateSkillPressed && CooldownManager.IsSkillReady(SkillType.Ultimate_V))
+            if (Input.IsUltimateSkillPressed && CooldownManager.IsSkillReady(ESkillType.Ultimate_V))
             {
-                IState state = SkillCaster.CreateState(SkillType.Ultimate_V);
+                IState state = SkillCaster.CreateState(ESkillType.Ultimate_V);
                 if (state == null)
                 {
                     state = GetUltimateSkillState();

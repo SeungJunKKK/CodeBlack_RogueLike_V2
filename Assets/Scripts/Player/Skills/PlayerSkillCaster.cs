@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Player.Components;
+using Player.Core;
 using UnityEngine;
 
 namespace Player.Skills
@@ -12,8 +13,8 @@ namespace Player.Skills
         [SerializeField] private List<SkillDefinition> m_EquippedSkills = new List<SkillDefinition>();
 
         private PlayerHub m_Hub;
-        private readonly Dictionary<SkillType, PlayerSkillModule> m_ModuleMap =
-            new Dictionary<SkillType, PlayerSkillModule>();
+        private readonly Dictionary<ESkillType, PlayerSkillModule> m_ModuleMap =
+            new Dictionary<ESkillType, PlayerSkillModule>();
 
         /// <summary>
         /// 허브를 연결하고 장착된 스킬 모듈을 부착합니다.
@@ -27,7 +28,7 @@ namespace Player.Skills
         /// <summary>
         /// 슬롯에 장착된 스킬 정의를 반환합니다.
         /// </summary>
-        public SkillDefinition GetDefinition(SkillType slot)
+        public SkillDefinition GetDefinition(ESkillType slot)
         {
             return m_EquippedSkills.Find(skill => skill != null && skill.SlotType == slot);
         }
@@ -36,7 +37,7 @@ namespace Player.Skills
         /// 슬롯에 해당하는 스킬 상태를 생성합니다.
         /// 모듈이 없으면 먼저 부착합니다.
         /// </summary>
-        public IState CreateState(SkillType slot)
+        public IState CreateState(ESkillType slot)
         {
             PlayerSkillModule module = GetOrAttachModule(slot);
 
@@ -83,7 +84,7 @@ namespace Player.Skills
             }
         }
 
-        private PlayerSkillModule GetOrAttachModule(SkillType slot)
+        private PlayerSkillModule GetOrAttachModule(ESkillType slot)
         {
             if (m_ModuleMap.TryGetValue(slot, out PlayerSkillModule module) && module != null)
             {
