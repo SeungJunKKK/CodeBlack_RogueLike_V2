@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 3315653175059479778}
   - component: {fileID: 8003249525550754026}
   - component: {fileID: 4684054977989268567}
+  - component: {fileID: 6648774319491350878}
   m_Layer: 6
   m_Name: Enforcer
   m_TagString: Player
@@ -287,6 +288,19 @@ MonoBehaviour:
   LadderCheckDistance: 1
   MuzzlePos: {fileID: 3522096283097389503}
   MeleeCollider: {fileID: 8614666800819996831}
+--- !u!114 &6648774319491350878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 379004888098664237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cdc17c4998457ab154f69b3a8591e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.PlayerSkillCaster
+  m_EquippedSkills: []
 --- !u!1 &2428767361091820937
 GameObject:
   m_ObjectHideFlags: 0

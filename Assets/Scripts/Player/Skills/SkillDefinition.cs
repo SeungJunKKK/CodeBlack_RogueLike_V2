@@ -39,6 +39,7 @@ namespace Player.Skills
 
         [Header("Presentation")]
         public string AnimationName;
+        public string AltAnimationName;
         public string SFXAddress;
         
         [Header("Combat Data")]

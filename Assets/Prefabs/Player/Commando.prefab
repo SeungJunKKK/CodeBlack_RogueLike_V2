@@ -375,6 +375,7 @@ GameObject:
   - component: {fileID: 4741739346734497859}
   - component: {fileID: -2880686990652575446}
   - component: {fileID: 4844091364164559522}
+  - component: {fileID: 1278309290313915024}
   m_Layer: 6
   m_Name: Commando
   m_TagString: Player
@@ -661,7 +662,9 @@ MonoBehaviour:
   LadderCheckDistance: 1
   MuzzlePos: {fileID: 2341271734446087110}
   MeleeCollider: {fileID: 5366159880951107536}
-  IsBarrageMode: 0
+  IsBarrageMode: 1
+  m_FireDefinition: {fileID: 11400000, guid: 2a2b7c60e67b7c44a94bb6591dbdf0cf, type: 2}
+  m_BarrageDefinition: {fileID: 11400000, guid: 137b027328581f7489e00ce27ea0b486, type: 2}
 --- !u!114 &4741739346734497859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -726,6 +729,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   currentActiveItem: {fileID: 0}
   useItemSlotUI: {fileID: 4672381504800103463, guid: 50765dffe49fef54bada6fdbb53bc0d8, type: 3}
+--- !u!114 &1278309290313915024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7435904605620967543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cdc17c4998457ab154f69b3a8591e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.PlayerSkillCaster
+  m_EquippedSkills:
+  - {fileID: 11400000, guid: 29277e39bdd79d94fafe3ee744eba954, type: 2}
+  - {fileID: 11400000, guid: 7aba4d87aaf0a7f43bebea617d325566, type: 2}
 --- !u!1 &7843936173498945902
 GameObject:
   m_ObjectHideFlags: 0

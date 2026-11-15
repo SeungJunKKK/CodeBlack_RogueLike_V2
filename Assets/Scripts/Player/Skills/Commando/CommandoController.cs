@@ -1,50 +1,58 @@
 ﻿using Player.Commando;
 using Player.Components;
 using Player.Core;
-using Player.SKills;
 using Player.SKills.Commando;
 using UnityEngine;
 
 namespace Player.Skills.Commando
 {
-    
-public class CommandoController : PlayerHub
-{
-    [Header("Item Test")]
-    public bool IsBarrageMode = false;
 
-    public override IState GetPrimaryAttackState()
+    public class CommandoController : PlayerHub
     {
-        SkillDefinition definition = SkillCaster.GetDefinition(ESkillType.Primary_Z);
-        if (definition == null)
+        [Header("Item Test")] public bool IsBarrageMode = false;
+
+        [Header("Skill Definitions(Transitional)")] [SerializeField]
+        private SkillDefinition m_FireDefinition;
+
+        [SerializeField] private SkillDefinition m_BarrageDefinition;
+
+        public override IState GetPrimaryAttackState()
         {
+            SkillDefinition definition = SkillCaster.GetDefinition(ESkillType.Primary_Z);
+            if (definition != null)
+            {
+                return new DoubleTapState(this, definition);
+            }
+
             return null;
         }
-        return new DoubleTapState(this, definition);
-    }
-    public override IState GetSecondaryAttackState()
-    {
-        float duration = 0.417f / Stats.AttackSpeed.Value;
-        return new FullMetalJacketState(this, duration);
-    }
-    
-    public override IState GetUtilitySkillState()
-    {
-        return new PlayerDashState(this);
-    }
 
-    public override IState GetUltimateSkillState()
-    {
-        if (IsBarrageMode)
+        public override IState GetSecondaryAttackState()
         {
-            float duration = 1.5f / Stats.AttackSpeed.Value;
-            return new SuppressiveBarrageState(this, duration);
+            SkillDefinition definition = SkillCaster.GetDefinition(ESkillType.Secondary_X);
+
+            if (definition != null)
+            {
+                return new FullMetalJacketState(this, definition);
+            }
+
+            return null;
         }
-        else
+
+        public override IState GetUtilitySkillState()
         {
-            float duration = 1.0f / Stats.AttackSpeed.Value;
-            return new SuppressiveFireState(this, duration);
+            return new PlayerDashState(this);
         }
-    }
+
+        public override IState GetUltimateSkillState()
+        {
+            SkillDefinition definition = IsBarrageMode ? m_BarrageDefinition : m_FireDefinition;
+            if (definition == null)
+            {
+                return null;
+            }
+
+            return new SuppressiveFireState(this, definition);
+        }
     }
 }
