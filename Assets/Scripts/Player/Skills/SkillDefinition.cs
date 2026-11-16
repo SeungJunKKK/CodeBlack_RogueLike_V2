@@ -36,18 +36,22 @@ namespace Player.Skills
         [Header("Timing")]
         public float BaseDuration = 0.4f;
         public float CooldownOverride = -1f;
-
+        public float ActionTriggerRatio = 0.5f;
+        
         [Header("Presentation")]
         public string AnimationName;
         public string AltAnimationName;
         public string SFXAddress;
+        public GameObject DustPrefab;
         
         [Header("Combat Data")]
         public EScanType ScanType = EScanType.None;
         public float DamageMultiplier = 1f;
         public float Range = 30f;
-        public float KnockbackForce = 0.1f;
+        public Vector2 HitboxOffset = Vector2.zero;
         public Vector2 HitboxSize = Vector2.zero;
+        public float KnockbackForce = 0.1f;
+        public float KnockbackUpwardForce = 0f;
         public float HitShakeForceOnHit = 0.01f;
         public float HitShakeForceOnMiss = 0.01f;
         public float HitStopDuration = 0.05f;

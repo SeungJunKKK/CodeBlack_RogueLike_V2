@@ -1,6 +1,5 @@
 ﻿using Player.Components;
 using Player.Core;
-using UnityEngine;
 
 namespace Player.Skills.Enforcer
 {
@@ -8,13 +7,11 @@ namespace Player.Skills.Enforcer
     {
         protected override void UpdateFacingDirection()
         {
-            // 방어 모드가 켜져 있다면, 부모의 회전 로직을 무시하고 함수를 종료합니다 (방향 고정!)
+            // 방어 모드가 켜져 있다면, 회전 로직을 무시(방향 고정)
             if (IsDefending)
             {
                 return;
             }
-
-            // 방어 모드가 아닐 때만 정상적으로 좌우로 회전합니다.
             base.UpdateFacingDirection();
         }
 
@@ -41,16 +38,19 @@ namespace Player.Skills.Enforcer
             SkillDefinition definition = SkillCaster.GetDefinition(ESkillType.Primary_Z);
             if (definition != null)
             {
-            return new EnforcerShotgunState(this, definition);
+                return new EnforcerShotgunState(this, definition);
             }
-                return null;
+            return null;
         }
 
         public override IState GetSecondaryAttackState()
         {
-            const float shieldSlamClipLength = 1.1666667f;
-            float duration = shieldSlamClipLength / Stats.AttackSpeed.Value;
-            return new ShieldSlamState(this, duration);
+            SkillDefinition definition = SkillCaster.GetDefinition(ESkillType.Secondary_X);
+            if (definition != null)
+            {
+                return new ShieldSlamState(this, definition);
+            }
+            return null;
         }
 
         public override IState GetUtilitySkillState()
