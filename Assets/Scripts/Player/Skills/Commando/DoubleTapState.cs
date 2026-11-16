@@ -1,9 +1,8 @@
 ﻿using UnityEngine;
 using Player.Components;
 using Player.FSM;
-using Player.Skills;
 
-namespace Player.SKills.Commando
+namespace Player.Skills.Commando
 {
     public class DoubleTapState : PlayerAttackState
     {

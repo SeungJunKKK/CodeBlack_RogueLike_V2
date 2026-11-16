@@ -1,79 +1,77 @@
 ﻿using UnityEngine;
 using Player.Components;
-using Player.Core;
+using Player.FSM;
+using Player.Skills;
 
-public class EnforcerShotgunState : IState
+namespace Player.Skills.Enforcer
 {
-    private EnforcerController m_Player;
-    private float m_Duration = 0.4f; 
-    private float m_Timer;
-
-    public EnforcerShotgunState(EnforcerController player, float duration)
+    public class EnforcerShotgunState : PlayerAttackState
     {
-        m_Player = player;
-        m_Duration = duration;  
-    }
+        private readonly SkillDefinition m_Definition;
 
-    public void Enter()
-    {
-        m_Timer = 0f;
-        m_Player.Rb.linearVelocity = new Vector2(0f, m_Player.Rb.linearVelocity.y);
-
-        float attackSpeed = Mathf.Max(0.1f, m_Player.Stats.AttackSpeed.Value);
-        m_Player.Anim.speed = attackSpeed;
-
-        if (m_Player.IsDefending)
+        public EnforcerShotgunState(PlayerHub player, SkillDefinition definition)
+            : base(player, definition.AnimationName, definition.BaseDuration / player.Stats.AttackSpeed.Value,
+                definition.SlotType)
         {
-            m_Player.Anim.Play("Enforcer_Shield_Attack");
+            m_Definition = definition;
+            m_CooldownOverride = definition.CooldownOverride;
         }
-        else
+
+        public override void Enter()
         {
-            m_Player.Anim.Play("Enforcer_Attack");
-        }
-        m_Player.CooldownManager.UseSkill(ESkillType.Primary_Z);
-    }
+            float verticalVelocity = m_Player.Rb.linearVelocity.y;
+            base.Enter();
+            m_Player.Rb.linearVelocity = new Vector2(0f, verticalVelocity);
+            m_Player.Anim.speed = Mathf.Max(0.1f, m_Player.Stats.AttackSpeed.Value);
 
-    public void FireShotgun()
-    {
-        Vector2 shootDirection = m_Player.IsFacingRight ? Vector2.right : Vector2.left;
-        bool isShootingRight = shootDirection.x > 0;
-        m_Player.SpawnDustEffect(isShootingRight, EDustType.Recoil);
-        Vector2 shootOrigin = m_Player.Combat.GetShootOrigin(shootDirection);
-
-        var roll = m_Player.Combat.RollDamage(1.6f);
-        RaycastHit2D[] hits = m_Player.Combat.BoxHitScan(shootOrigin, new Vector2(3f, 2.5f), shootDirection, 1.5f);
-
-        bool hitSomething = false;
-        foreach (RaycastHit2D hit in hits)
-        {
-            IDamageable damageable = hit.collider.GetComponent<IDamageable>();
-            if (damageable != null)
+            if (m_Player.IsDefending)
             {
-                Vector2 hitPoint = hit.point != Vector2.zero ? hit.point : (Vector2)hit.collider.transform.position;
-                DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, hitPoint, shootDirection, 0.5f);
-                m_Player.Combat.ApplyDamage(damageable, info, hit.collider.gameObject);
-                hitSomething = true;
+                m_Player.Anim.Play(m_Definition.AltAnimationName);
+            }
+            else
+            {
+                m_Player.Anim.Play(m_Definition.AnimationName);
             }
         }
 
-        m_Player.PlayAddressableSFX(m_Player.Z_SFXAddress);
-        if (hitSomething) m_Player.TriggerHitFeedback(shootDirection, 0.01f, 0f);
-        else m_Player.TriggerHitFeedback(shootDirection, 0.005f, 0f);
-    }
-
-    public void Update()
-    {
-        m_Timer += Time.deltaTime;
-
-        if (m_Timer >= m_Duration)
+        protected override void ExecuteShoot()
         {
-            m_Player.ChangeState(new PlayerIdleState(m_Player));
-        }
-    }
+            Vector2 shootDirection = m_Player.IsFacingRight ? Vector2.right : Vector2.left;
+            bool isShootingRight = shootDirection.x > 0;
+            m_Player.SpawnDustEffect(isShootingRight, EDustType.Recoil);
+            Vector2 shootOrigin = m_Player.Combat.GetShootOrigin(shootDirection);
+            var roll = m_Player.Combat.RollDamage(m_Definition.DamageMultiplier);
+            RaycastHit2D[] hits = m_Player.Combat.BoxHitScan(shootOrigin, m_Definition.HitboxSize, shootDirection,
+                m_Definition.Range);
+            bool hitSomething = false;
+            foreach (RaycastHit2D hit in hits)
+            {
+                IDamageable damageable = hit.collider.GetComponent<IDamageable>();
+                if (damageable != null)
+                {
+                    Vector2 hitPoint = hit.point != Vector2.zero ? hit.point : (Vector2)hit.collider.transform.position;
+                    DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, hitPoint, shootDirection,
+                        m_Definition.KnockbackForce);
+                    m_Player.Combat.ApplyDamage(damageable, info, hit.collider.gameObject);
+                    hitSomething = true;
+                }
+            }
 
-    public void Exit()
-    {
-        m_Player.Anim.speed = 1f;
-    
+            string sfxAddress = string.IsNullOrEmpty(m_Definition.SFXAddress)
+                ? m_Player.Z_SFXAddress
+                : m_Definition.SFXAddress;
+            m_Player.PlayAddressableSFX(sfxAddress);
+
+            if (hitSomething)
+            {
+                m_Player.TriggerHitFeedback(shootDirection, m_Definition.HitShakeForceOnHit,
+                    m_Definition.HitStopDuration);
+            }
+            else
+            {
+                m_Player.TriggerHitFeedback(shootDirection, m_Definition.HitShakeForceOnMiss,
+                    m_Definition.HitStopDuration);
+            }
+        }
     }
 }

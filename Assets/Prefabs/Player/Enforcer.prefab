@@ -300,7 +300,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34cdc17c4998457ab154f69b3a8591e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.PlayerSkillCaster
-  m_EquippedSkills: []
+  m_EquippedSkills:
+  - {fileID: 11400000, guid: b4ba135f478857e44a90c4cd975d0492, type: 2}
 --- !u!1 &2428767361091820937
 GameObject:
   m_ObjectHideFlags: 0

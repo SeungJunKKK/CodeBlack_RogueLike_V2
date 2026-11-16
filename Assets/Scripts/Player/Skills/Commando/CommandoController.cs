@@ -1,7 +1,6 @@
-﻿using Player.Commando;
+﻿using Player.Skills.Commando;
 using Player.Components;
 using Player.Core;
-using Player.SKills.Commando;
 using UnityEngine;
 
 namespace Player.Skills.Commando

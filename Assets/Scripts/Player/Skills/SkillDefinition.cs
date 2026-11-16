@@ -47,6 +47,7 @@ namespace Player.Skills
         public float DamageMultiplier = 1f;
         public float Range = 30f;
         public float KnockbackForce = 0.1f;
+        public Vector2 HitboxSize = Vector2.zero;
         public float HitShakeForceOnHit = 0.01f;
         public float HitShakeForceOnMiss = 0.01f;
         public float HitStopDuration = 0.05f;

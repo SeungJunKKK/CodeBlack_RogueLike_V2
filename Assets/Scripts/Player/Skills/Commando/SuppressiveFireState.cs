@@ -1,9 +1,8 @@
 ﻿using Player.Components;
 using Player.FSM;
-using Player.Skills;
 using UnityEngine;
 
-namespace Player.Commando
+namespace Player.Skills.Commando
 {
     public class SuppressiveFireState : PlayerAttackState
     {
