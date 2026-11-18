@@ -56,6 +56,14 @@ namespace Player.Skills
         public float HitShakeForceOnMiss = 0.01f;
         public float HitStopDuration = 0.05f;
 
+        [Header("Shield Stance (Optional)")]
+        public float MoveSpeedModifier = 0f;
+        public StatModType MoveSpeedModType = StatModType.PercentAdd;
+        public float AttackSpeedModifier = 0f;
+        public StatModType AttackSpeedModType = StatModType.PercentAdd;
+        public string ModifierSource = "ShieldStance";
+        public string BlockSFXAddress;
+        
         [Header("Projectile Optional")]
         public GameObject ProjectilePrefab;
         

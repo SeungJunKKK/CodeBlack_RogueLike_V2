@@ -47,7 +47,7 @@ namespace Player.Components
         public SpriteRenderer SpriteRendererComponent { get; private set; }
 
         [Header("Defense System")]
-        public bool IsDefending { get; protected set; }
+        public bool IsDefending { get;  set; } = false;
 
         [Header("Player Stats")]
         public float JumpForce = 5f;
@@ -242,6 +242,11 @@ namespace Player.Components
         /// </summary>
         protected virtual void UpdateFacingDirection()
         {
+            if (IsDefending)
+            {
+                return;
+            }
+
             if (MovementInput.x > 0)
             {
                 IsFacingRight = true;
@@ -328,7 +333,14 @@ namespace Player.Components
 
         public virtual void OnBlockSuccess(DamageInfo info)
         {
-            // 자식 클래스(Enforcer)가 오버라이드합니다.
+            SkillDefinition definition = SkillCaster.GetDefinition(ESkillType.Utility_C);
+            if (definition == null)
+            {
+                return;
+            }
+
+            string sfxAddress = string.IsNullOrEmpty(definition.BlockSFXAddress) ? X_SFXAddress : definition.BlockSFXAddress;
+            PlayAddressableSFX(sfxAddress);
         }
 
         public void TakeDamage(float incomingDamage)
