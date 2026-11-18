@@ -662,9 +662,6 @@ MonoBehaviour:
   LadderCheckDistance: 1
   MuzzlePos: {fileID: 2341271734446087110}
   MeleeCollider: {fileID: 5366159880951107536}
-  IsBarrageMode: 1
-  m_FireDefinition: {fileID: 11400000, guid: 2a2b7c60e67b7c44a94bb6591dbdf0cf, type: 2}
-  m_BarrageDefinition: {fileID: 11400000, guid: 137b027328581f7489e00ce27ea0b486, type: 2}
 --- !u!114 &4741739346734497859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -744,6 +741,9 @@ MonoBehaviour:
   m_EquippedSkills:
   - {fileID: 11400000, guid: 29277e39bdd79d94fafe3ee744eba954, type: 2}
   - {fileID: 11400000, guid: 7aba4d87aaf0a7f43bebea617d325566, type: 2}
+  - {fileID: 11400000, guid: 4cc03c6b8301c044783a468c1b64868d, type: 2}
+  - {fileID: 11400000, guid: 2a2b7c60e67b7c44a94bb6591dbdf0cf, type: 2}
+  - {fileID: 11400000, guid: 137b027328581f7489e00ce27ea0b486, type: 2}
 --- !u!1 &7843936173498945902
 GameObject:
   m_ObjectHideFlags: 0
