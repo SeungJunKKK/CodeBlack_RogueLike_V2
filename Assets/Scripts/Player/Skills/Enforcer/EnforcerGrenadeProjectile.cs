@@ -12,11 +12,11 @@ public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
 
     private float m_Damage;
     private bool m_IsExploded = false;
-    private bool m_IsStrengthened;
 
     private Vector2 m_StartPosition;
     private float m_MaxFlightDistance = 11.25f; // 360픽셀 / 32 PPU = 11.25 유닛
     [SerializeField] private float m_MaxLifetime = 3f;
+    [SerializeField] private float m_ExplosionRadius = 2.5f;
     private float m_LifeTimer = 0f;
 
     [SerializeField]
@@ -49,7 +49,6 @@ public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
     public void Initialize(Vector2 direction, float damage, bool isStrengthened, PlayerCombat combat)
     {
         m_Damage = damage;
-        m_IsStrengthened = isStrengthened;
         m_Combat = combat; 
         m_StartPosition = transform.position;
         float throwForceX = direction.x > 0 ? 18f : -18f;
@@ -140,7 +139,7 @@ public class EnforcerGrenadeProjectile : MonoBehaviour, IPoolable
         float explosionRadius = 2.5f;
 
         int enemyLayer = LayerMask.GetMask("Enemy", "FlyingEnemy");
-        Collider2D[] hits = m_Combat.OverlapCircleHitScan(transform.position, explosionRadius);
+        Collider2D[] hits = m_Combat.OverlapCircleHitScan(transform.position, m_ExplosionRadius);
         foreach (var hit in hits)
         {
             IDamageable damageable = hit.GetComponent<IDamageable>();

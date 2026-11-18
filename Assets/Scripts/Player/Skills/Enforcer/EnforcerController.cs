@@ -38,8 +38,12 @@ namespace Player.Skills.Enforcer
 
         public override IState GetUltimateSkillState()
         {
-            float duration = 0.4f / Stats.AttackSpeed.Value;
-            return new EnforcerGrenadeState(this, duration);
+            SkillDefinition definition = SkillCaster.GetDefinition(ESkillType.Ultimate_V);
+            if (definition != null)
+            {
+                return new EnforcerGrenadeState(this, definition);
+            } 
+            return null;
         }
     }
 }
