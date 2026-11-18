@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ed0406757eb4d0ca98c2c5c0bdc25a9, type: 3}
+  m_Name: EnforcerShotgun
+  m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
+  SlotType: 0
+  SkillName: EnforcerShotgun
+  Description: 
+  Icon: {fileID: 0}
+  SkillModulePrefab: {fileID: 5375595221698235782, guid: 934681b4407a5a342b94aeab8294620f, type: 3}
+  BaseDuration: 0.4
+  CooldownOverride: -1
+  ActionTriggerRatio: 0.5
+  AnimationName: Enforcer_Attack
+  AltAnimationName: Enforcer_Shield_Attack
+  SFXAddress: 
+  DustPrefab: {fileID: 0}
+  ScanType: 3
+  DamageMultiplier: 1.6
+  Range: 1.5
+  HitboxOffset: {x: 0, y: 0}
+  HitboxSize: {x: 3, y: 2.5}
+  KnockbackForce: 0.5
+  KnockbackUpwardForce: 0
+  HitShakeForceOnHit: 0.05
+  HitShakeForceOnMiss: 0.01
+  HitStopDuration: 0.005
+  ProjectilePrefab: {fileID: 0}

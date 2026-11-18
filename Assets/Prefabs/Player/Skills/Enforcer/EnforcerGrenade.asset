@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ed0406757eb4d0ca98c2c5c0bdc25a9, type: 3}
+  m_Name: EnforcerGrenade
+  m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
+  SlotType: 3
+  SkillName: EnforcerGrenade
+  Description: 
+  Icon: {fileID: 0}
+  SkillModulePrefab: {fileID: 5028061449497839999, guid: 2e3b77e68c6c4794e80b2bbaf6c0ee2c, type: 3}
+  BaseDuration: 0.4
+  CooldownOverride: -1
+  ActionTriggerRatio: 0.4
+  AnimationName: Grenade_Explosion
+  AltAnimationName: 
+  SFXAddress: 
+  DustPrefab: {fileID: 0}
+  ScanType: 6
+  DamageMultiplier: 2.5
+  Range: 0
+  HitboxOffset: {x: 0, y: 0}
+  HitboxSize: {x: 0, y: 0}
+  KnockbackForce: 0
+  KnockbackUpwardForce: 0
+  HitShakeForceOnHit: 0
+  HitShakeForceOnMiss: 0
+  HitStopDuration: 0
+  MoveSpeedModifier: 0
+  MoveSpeedModType: 200
+  AttackSpeedModifier: 0
+  AttackSpeedModType: 200
+  ModifierSource: 
+  BlockSFXAddress: 
+  ProjectilePrefab: {fileID: 3246442955773677644, guid: f841c129c4be1734e83b876fe2c85274, type: 3}

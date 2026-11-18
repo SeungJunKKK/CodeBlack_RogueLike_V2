@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ed0406757eb4d0ca98c2c5c0bdc25a9, type: 3}
+  m_Name: ToggleShield
+  m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
+  SlotType: 2
+  SkillName: ToggleShield
+  Description: 
+  Icon: {fileID: 0}
+  SkillModulePrefab: {fileID: 6248842558391480600, guid: 6a486e27429107341b1b92575969942a, type: 3}
+  BaseDuration: 0.4
+  CooldownOverride: -1
+  ActionTriggerRatio: 0.5
+  AnimationName: Enforcer_Shield_Start
+  AltAnimationName: Enforcer_Shield_End
+  SFXAddress: 
+  DustPrefab: {fileID: 0}
+  ScanType: 0
+  DamageMultiplier: 0
+  Range: 30
+  HitboxOffset: {x: 0, y: 0}
+  HitboxSize: {x: 0, y: 0}
+  KnockbackForce: 0.1
+  KnockbackUpwardForce: 0
+  HitShakeForceOnHit: 0.01
+  HitShakeForceOnMiss: 0.01
+  HitStopDuration: 0.05
+  MoveSpeedModifier: -0.5
+  MoveSpeedModType: 200
+  AttackSpeedModifier: 0.3
+  AttackSpeedModType: 200
+  ModifierSource: ShieldStance
+  BlockSFXAddress: 
+  ProjectilePrefab: {fileID: 0}
