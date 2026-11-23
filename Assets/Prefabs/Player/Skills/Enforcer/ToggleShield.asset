@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
   SlotType: 2
   SkillName: ToggleShield
-  Description: 
-  Icon: {fileID: 0}
+  Description: 'Take a defensive stance, blocking all frontal damage. Increases attack
+    speed but decreases movement speed. (Cooldown: 5s)'
+  Icon: {fileID: 21300000, guid: 646f3b7d83a781541ae1b351abe117fa, type: 3}
   SkillModulePrefab: {fileID: 6248842558391480600, guid: 6a486e27429107341b1b92575969942a, type: 3}
   BaseDuration: 0.4
   CooldownOverride: -1

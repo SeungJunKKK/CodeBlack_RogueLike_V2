@@ -20,12 +20,12 @@ public class SkillSlotUI : MonoBehaviour
         ResetCooldownUI();
     }
 
-    public void SetSkill(SkillInfo info)
+    public void SetSkill(Sprite info)
     {
         if (skillIcon != null)
         {
-            skillIcon.sprite = info.SkillIcon;
-            skillIcon.enabled = (info.SkillIcon != null);
+            skillIcon.sprite = info;
+            skillIcon.enabled = (info != null);
         }
     }
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TacticalDive
   m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
   SlotType: 2
-  SkillName: Dash
+  SkillName: Tactical Dive
   Description: 'Roll a short distance. You cannot be hit while rolling.
 
     (Cooldown:

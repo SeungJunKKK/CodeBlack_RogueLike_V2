@@ -14,19 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
   SlotType: 3
   SkillName: SuppressiveFire
-  Description: 
+  Description: 'Fire rapidly at nearby enemies, stunning them for 6x60% damage. (Cooldown:
+    5s)'
   Icon: {fileID: 21300000, guid: e786c19b7a49cdc49969eeea72450c32, type: 3}
   SkillModulePrefab: {fileID: 8209954571635233529, guid: 45ac06c9fa03fa6479b499643c24170d, type: 3}
   BaseDuration: 1
   CooldownOverride: -1
+  ActionTriggerRatio: 0.5
   AnimationName: SuppressiveFire_Single
   AltAnimationName: SuppressiveFire_Both
   SFXAddress: 
+  DustPrefab: {fileID: 0}
   ScanType: 2
   DamageMultiplier: 0.6
   Range: 30
+  HitboxOffset: {x: 0, y: 0}
+  HitboxSize: {x: 0, y: 0}
   KnockbackForce: 0.5
+  KnockbackUpwardForce: 0
   HitShakeForceOnHit: 0.4
   HitShakeForceOnMiss: 0.2
   HitStopDuration: 0
+  MoveSpeedModifier: 0
+  MoveSpeedModType: 200
+  AttackSpeedModifier: 0
+  AttackSpeedModType: 200
+  ModifierSource: ShieldStance
+  BlockSFXAddress: 
   ProjectilePrefab: {fileID: 0}

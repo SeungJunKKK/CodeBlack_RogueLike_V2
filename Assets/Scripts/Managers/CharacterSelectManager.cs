@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using Player.Skills;
 
 public class CharacterSelectManager : MonoBehaviour
 {
@@ -77,36 +78,37 @@ public class CharacterSelectManager : MonoBehaviour
         if (SurvivorNameText != null) SurvivorNameText.text = data.SurvivorName;
         if (DescriptionText != null) DescriptionText.text = data.Description;
 
-        UpdateSkillUI(0, data.PrimarySkill);
-        UpdateSkillUI(1, data.SecondarySkill);
-        UpdateSkillUI(2, data.UtilitySkill);
-        UpdateSkillUI(3, data.UltimateSkill);
-        UpdateSkillUI(4, data.StrengthenedUltimateSkill);
+        UpdateSkillUI(0, data.PrimarySkillDefinition);
+        UpdateSkillUI(1, data.SecondarySkillDefinition);
+        UpdateSkillUI(2, data.UtilitySkillDefinition);
+        UpdateSkillUI(3, data.UltimateSkillDefinition);
+        UpdateSkillUI(4, data.StrengthenedUltimateSkillDefinition);
 
         StartButton.interactable = true;
     }
 
-    private void UpdateSkillUI(int index, SkillInfo info)
+    private void UpdateSkillUI(int index, SkillDefinition definition)
     {
+        Sprite icon = definition != null ? definition.Icon : null;
+        string skillName = definition != null ? definition.SkillName : "";
+        string description = definition != null ? definition.Description : "";
+
         if (SkillIcons != null && index < SkillIcons.Length && SkillIcons[index] != null)
         {
-            SkillIcons[index].sprite = info.SkillIcon;
-            SkillIcons[index].enabled = (info.SkillIcon != null);
+            SkillIcons[index].sprite = icon;
+            SkillIcons[index].enabled = (icon != null);
         }
-
         if (SkillNames != null && index < SkillNames.Length && SkillNames[index] != null)
         {
-            SkillNames[index].text = info.SkillName;
+            SkillNames[index].text = skillName;
         }
-
         if (SkillDescs != null && index < SkillDescs.Length && SkillDescs[index] != null)
         {
-            SkillDescs[index].text = info.SkillDescription;
+            SkillDescs[index].text = description;
         }
-
         if (SkillSlots != null && index < SkillSlots.Length && SkillSlots[index] != null)
         {
-            SkillSlots[index].SetSkill(info);
+            SkillSlots[index].SetSkill(icon);
         }
     }
 

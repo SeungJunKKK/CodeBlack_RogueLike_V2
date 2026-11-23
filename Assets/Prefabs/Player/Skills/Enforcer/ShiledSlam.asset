@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
   SlotType: 1
   SkillName: ShiledSlam
-  Description: 
-  Icon: {fileID: 0}
+  Description: 'Smash nearby enemies, dealing 210% damage and knocking them back.
+    (Cooldown: 5s)'
+  Icon: {fileID: 21300000, guid: 9e46a05636e8e2d47abe02ebf0b874cc, type: 3}
   SkillModulePrefab: {fileID: 6680587455637420769, guid: e2db0a096e55fb843b69054dacd66d91, type: 3}
   BaseDuration: 1.1666667
   CooldownOverride: -1
@@ -34,4 +35,10 @@ MonoBehaviour:
   HitShakeForceOnHit: 0.015
   HitShakeForceOnMiss: 0.01
   HitStopDuration: 0.01
+  MoveSpeedModifier: 0
+  MoveSpeedModType: 200
+  AttackSpeedModifier: 0
+  AttackSpeedModType: 200
+  ModifierSource: ShieldStance
+  BlockSFXAddress: 
   ProjectilePrefab: {fileID: 0}

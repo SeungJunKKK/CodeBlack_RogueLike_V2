@@ -10,7 +10,7 @@ namespace Player.Skills
     /// </summary>
     public class PlayerSkillCaster : MonoBehaviour
     {
-        [SerializeField] private List<SkillDefinition> m_EquippedSkills = new List<SkillDefinition>();
+        private readonly List<SkillDefinition> m_EquippedSkills = new List<SkillDefinition>();
 
         private PlayerHub m_Hub;
         private readonly Dictionary<ESkillType, PlayerSkillModule> m_ModuleMap =
@@ -22,6 +22,7 @@ namespace Player.Skills
         public void Initialize(PlayerHub hub)
         {
             m_Hub = hub;
+            LoadSurvivorSkills();
             AttachAll();
         }
 
@@ -73,6 +74,22 @@ namespace Player.Skills
             Attach(definition);
         }
 
+        private void LoadSurvivorSkills()
+        {
+            SurvivorData data = m_Hub.SurvivorData;
+            if (data == null)
+            {
+                Debug.LogError("[PlayerSkillCaster] SurvivorData가 연결되지 않았습니다.");
+                return;
+            }
+
+            m_EquippedSkills.Clear();
+            m_EquippedSkills.Add(data.PrimarySkillDefinition);
+            m_EquippedSkills.Add(data.SecondarySkillDefinition);
+            m_EquippedSkills.Add(data.UtilitySkillDefinition);
+            m_EquippedSkills.Add(data.UltimateSkillDefinition);
+        }
+        
         private void AttachAll()
         {
             foreach (var definition in m_EquippedSkills)

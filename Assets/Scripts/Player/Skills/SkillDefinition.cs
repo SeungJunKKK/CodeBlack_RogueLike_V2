@@ -29,7 +29,8 @@ namespace Player.Skills
         public string SkillName;
         [TextArea] public string Description;
         public Sprite Icon;
-
+        public Sprite AltIcon;
+        
         [Header("Module")]
         public GameObject SkillModulePrefab;
 

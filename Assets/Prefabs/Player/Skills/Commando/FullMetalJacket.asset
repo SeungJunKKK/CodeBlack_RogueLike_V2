@@ -14,19 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.SkillDefinition
   SlotType: 1
   SkillName: FullMetalJacket
-  Description: 
+  Description: 'Shoot through enemies for 230% damage, knocking them back (Cooldown:
+    3s)'
   Icon: {fileID: 21300000, guid: 14a83af3b6e912645878ad80e398d96f, type: 3}
   SkillModulePrefab: {fileID: 843010927545645431, guid: b216f2b26068b9449b9d73294a261412, type: 3}
   BaseDuration: 0.417
   CooldownOverride: -1
+  ActionTriggerRatio: 0.5
   AnimationName: X_FullMetalJacket
   AltAnimationName: 
   SFXAddress: 
+  DustPrefab: {fileID: 0}
   ScanType: 2
   DamageMultiplier: 2.3
   Range: 30
+  HitboxOffset: {x: 0, y: 0}
+  HitboxSize: {x: 0, y: 0}
   KnockbackForce: 0.3
+  KnockbackUpwardForce: 0
   HitShakeForceOnHit: 0.6
   HitShakeForceOnMiss: 0.2
   HitStopDuration: 0
+  MoveSpeedModifier: 0
+  MoveSpeedModType: 200
+  AttackSpeedModifier: 0
+  AttackSpeedModType: 200
+  ModifierSource: ShieldStance
+  BlockSFXAddress: 
   ProjectilePrefab: {fileID: 0}
