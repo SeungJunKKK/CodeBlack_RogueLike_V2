@@ -1,46 +1,51 @@
 ﻿using UnityEngine;
 using Player.Components;
+using Player.FSM;
 
-namespace Player.Commando
+namespace Player.Skills.Commando
 {
     public class DoubleTapState : PlayerAttackState
     {
-        private readonly float m_TotalDuration;
+        private readonly SkillDefinition m_Definition;
 
 
-        public DoubleTapState(PlayerHub player, float duration)
-            : base(player, "Z_DoubleTap", duration, SkillType.Primary_Z)
+        public DoubleTapState(PlayerHub player, SkillDefinition definition)
+            : base(player, definition.AnimationName, definition.BaseDuration / player.Stats.AttackSpeed.Value, definition.SlotType)
         {
-            m_TotalDuration = duration;
+            m_Definition = definition;
+            m_CooldownOverride = definition.CooldownOverride;
         }
-
 
         protected override void ExecuteShoot()
         {
-            m_Player.PlayAddressableSFX(m_Player.Z_SFXAddress);
+            string sfxAddress = string.IsNullOrEmpty(m_Definition.SFXAddress) ? m_Player.Z_SFXAddress : m_Definition.SFXAddress;
+            m_Player.PlayAddressableSFX(sfxAddress);
+
             Vector2 shootDirection = m_Player.transform.right;
             Vector2 shootOrigin = m_Player.Combat.GetShootOrigin(shootDirection);
-
-            var roll = m_Player.Combat.RollDamage(0.6f);
-            RaycastHit2D[] hits = m_Player.Combat.RaycastHitScan(shootOrigin, shootDirection, 30f);
-
+            var roll = m_Player.Combat.RollDamage(m_Definition.DamageMultiplier);
+            RaycastHit2D[] hits = m_Player.Combat.RaycastHitScan(shootOrigin, shootDirection, m_Definition.Range);
             bool hitSomething = false;
             foreach (RaycastHit2D hit in hits)
             {
                 IDamageable damageable = hit.collider.GetComponent<IDamageable>();
                 if (damageable != null)
                 {
-                    DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, hit.point, shootDirection, 0.2f);
+                    DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, hit.point, shootDirection, m_Definition.KnockbackForce);
                     m_Player.Combat.ApplyDamage(damageable, info, hit.collider.gameObject);
                     hitSomething = true;
                     break;
                 }
             }
 
-            if (hitSomething) m_Player.TriggerHitFeedback(shootDirection, 0.3f, 0f);
-            else m_Player.TriggerHitFeedback(shootDirection, 0.1f, 0f);
+            if (hitSomething)
+            {
+                m_Player.TriggerHitFeedback(shootDirection, m_Definition.HitShakeForceOnHit, m_Definition.HitStopDuration);
+            }
+            else
+            {
+                m_Player.TriggerHitFeedback(shootDirection, m_Definition.HitShakeForceOnMiss, m_Definition.HitStopDuration);
+            }
         }
-
-
     }
 }

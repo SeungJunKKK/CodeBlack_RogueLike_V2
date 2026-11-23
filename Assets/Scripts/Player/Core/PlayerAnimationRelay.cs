@@ -1,20 +1,23 @@
 ﻿using Player.Components;
 using UnityEngine;
 
-public class PlayerAnimationRelay : MonoBehaviour
+namespace Player.Core
 {
-    private PlayerHub m_Player;
-
-    private void Awake()
+    public class PlayerAnimationRelay : MonoBehaviour
     {
-        m_Player = GetComponentInParent<PlayerHub>();
-    }
+        private PlayerHub m_Player;
 
-    public void OnSkillActionTrigger()
-    {
-        if (m_Player != null)
+        private void Awake()
         {
-            m_Player.OnSkillActionTrigger();
+            m_Player = GetComponentInParent<PlayerHub>();
+        }
+
+        public void OnSkillActionTrigger()
+        {
+            if (m_Player != null)
+            {
+                m_Player.OnSkillActionTrigger();
+            }
         }
     }
 }

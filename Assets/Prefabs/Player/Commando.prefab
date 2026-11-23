@@ -263,7 +263,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bc9ce562c6e1ec4a8973ef8b9818c1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHitbox
-  Player: {fileID: 3231689884246160202}
+  Player: {fileID: 0}
   DamageMultiplier: 1
 --- !u!1 &7251663817874883413
 GameObject:
@@ -371,10 +371,11 @@ GameObject:
   - component: {fileID: 8405026320975921001}
   - component: {fileID: 2157723758274326119}
   - component: {fileID: 1396024979322899933}
-  - component: {fileID: 3231689884246160202}
+  - component: {fileID: -8252596913389229602}
   - component: {fileID: 4741739346734497859}
   - component: {fileID: -2880686990652575446}
   - component: {fileID: 4844091364164559522}
+  - component: {fileID: 1278309290313915024}
   m_Layer: 6
   m_Name: Commando
   m_TagString: Player
@@ -626,7 +627,7 @@ MonoBehaviour:
   - Type: 3
     MaxCooldown: 5
     CurrentCooldown: 0
---- !u!114 &3231689884246160202
+--- !u!114 &-8252596913389229602
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -635,16 +636,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 7435904605620967543}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 14723c7780b3a344ea991b38e8823c5c, type: 3}
+  m_Script: {fileID: 11500000, guid: f792811db5b81f84e8e0b97f006e4ddb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CommandoController
-  survivorData: {fileID: 11400000, guid: cf1ac0c8a84b29f4585eea3f3da6331b, type: 2}
+  m_EditorClassIdentifier: Assembly-CSharp::Player.Components.PlayerHub
+  m_SurvivorData: {fileID: 11400000, guid: cf1ac0c8a84b29f4585eea3f3da6331b, type: 2}
   JumpForce: 10
   MaxFallSpeed: 10
   m_ShieldSlamDustPrefab: {fileID: 0}
   DustAddress: PlayerDustEffect
   FeetPos: {fileID: 213504185392303094}
-  DashSpeed: 7
+  DashSpeed: 10
   DashDuration: 0.75
   ImpulseSource: {fileID: 2157723758274326119}
   CooldownManager: {fileID: 1396024979322899933}
@@ -661,7 +662,6 @@ MonoBehaviour:
   LadderCheckDistance: 1
   MuzzlePos: {fileID: 2341271734446087110}
   MeleeCollider: {fileID: 5366159880951107536}
-  IsBarrageMode: 0
 --- !u!114 &4741739346734497859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -726,6 +726,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   currentActiveItem: {fileID: 0}
   useItemSlotUI: {fileID: 4672381504800103463, guid: 50765dffe49fef54bada6fdbb53bc0d8, type: 3}
+--- !u!114 &1278309290313915024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7435904605620967543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cdc17c4998457ab154f69b3a8591e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.PlayerSkillCaster
 --- !u!1 &7843936173498945902
 GameObject:
   m_ObjectHideFlags: 0

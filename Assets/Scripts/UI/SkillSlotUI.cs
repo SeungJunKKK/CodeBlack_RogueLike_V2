@@ -1,3 +1,4 @@
+using Player.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -5,26 +6,26 @@ using TMPro;
 public class SkillSlotUI : MonoBehaviour
 {
     [Header("Skill Settings")]
-    [SerializeField] private SkillType skillType;
+    [SerializeField] private ESkillType skillType;
 
     [Header("UI Reference")]
     [SerializeField] private Image skillIcon;
     [SerializeField] private Image cooldownOverlay;
     [SerializeField] private TMP_Text cooldownText;
 
-    public SkillType SkillType => skillType;
+    public ESkillType SkillType => skillType;
 
     private void Awake()
     {
         ResetCooldownUI();
     }
 
-    public void SetSkill(SkillInfo info)
+    public void SetSkill(Sprite info)
     {
         if (skillIcon != null)
         {
-            skillIcon.sprite = info.SkillIcon;
-            skillIcon.enabled = (info.SkillIcon != null);
+            skillIcon.sprite = info;
+            skillIcon.enabled = (info != null);
         }
     }
 

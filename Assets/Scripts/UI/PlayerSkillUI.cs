@@ -1,34 +1,49 @@
+using System;
 using Player.Components;
 using System.Collections.Generic;
 using UnityEngine;
+using Player.Core;
+using Player.Skills;
 
 public class PlayerSkillUI : MonoBehaviour
 {
     [SerializeField] private List<SkillSlotUI> skillSlots;
-    private PlayerHub player;
-    private bool isUIInitialized = false;
+    [SerializeField] private PlayerHub player;
 
+    private SkillCooldownManager cooldownManager;
+    private bool isUIInitialized = false;
+    private bool isDefendingCached = false;
+    
     private void Start()
     {
         InitPlayerRef();
+        InitSkillUI();
     }
 
     private void Update()
     {
-        if (player == null || player.CooldownManager == null)
+        if (!isUIInitialized)
         {
             InitPlayerRef();
-            return;
-        }
-
-        if (player.CooldownManager == null) return;
-
-        // 1. 플레이어 참조를 찾았고, SurvivorData가 유효할 때 1회 초기화
-        if (!isUIInitialized && player.SurvivorData != null)
-        {
             InitSkillUI();
         }
-
+        if (player == null || player.CooldownManager == null)
+        {
+            return;
+        }
+        if (cooldownManager == null && player.CooldownManager != null)
+        {
+            cooldownManager = player.CooldownManager;
+        }
+        if (player.CooldownManager == null)
+        {
+            return;
+        }
+        if (player.IsDefending != isDefendingCached)
+        {
+            isDefendingCached = player.IsDefending;
+            UpdateUtilityIcon();
+        }
         // 2. 매 프레임 쿨타임 업데이트
         foreach (var slot in skillSlots)
         {
@@ -48,25 +63,47 @@ public class PlayerSkillUI : MonoBehaviour
         {
             player = FindAnyObjectByType<PlayerHub>();
         }
+        if (player != null)
+        {
+            cooldownManager = player.CooldownManager;
+        }
     }
 
     private void InitSkillUI()
     {
         if (player == null) return;
 
-        // PlayerController에 연결된 SurvivorData 또는 DataSO를 참조합니다.
-        // (필요시 player.Data 또는 player.SurvivorData 명칭에 맞춰 수정하세요)
         SurvivorData data = player.SurvivorData;
-
         if (data == null || skillSlots == null) return;
 
-        // SkillSlotUI 개수에 맞춰 SkillInfo 할당
-        if (skillSlots.Count > 0) skillSlots[0]?.SetSkill(data.PrimarySkill);
-        if (skillSlots.Count > 1) skillSlots[1]?.SetSkill(data.SecondarySkill);
-        if (skillSlots.Count > 2) skillSlots[2]?.SetSkill(data.UtilitySkill);
-        if (skillSlots.Count > 3) skillSlots[3]?.SetSkill(data.UltimateSkill);
-        if (skillSlots.Count > 4) skillSlots[4]?.SetSkill(data.StrengthenedUltimateSkill);
+        // SkillSlotUI 개수에 맞춰 SkillDefinition 아이콘 할당
+        if (skillSlots.Count > 0) skillSlots[0]?.SetSkill(data.PrimarySkillDefinition?.Icon);
+        if (skillSlots.Count > 1) skillSlots[1]?.SetSkill(data.SecondarySkillDefinition?.Icon);
+        if (skillSlots.Count > 2) skillSlots[2]?.SetSkill(data.UtilitySkillDefinition?.Icon);
+        if (skillSlots.Count > 3) skillSlots[3]?.SetSkill(data.UltimateSkillDefinition?.Icon);
+        if (skillSlots.Count > 4) skillSlots[4]?.SetSkill(data.StrengthenedUltimateSkillDefinition?.Icon);
 
+        isDefendingCached = player.IsDefending;
+        UpdateUtilityIcon();
+        
         isUIInitialized = true;
+    }
+    private void UpdateUtilityIcon()
+    {
+        SurvivorData data = player.SurvivorData;
+        if (data == null || skillSlots == null) return;
+
+        SkillDefinition definition = data.UtilitySkillDefinition;
+        if (definition == null) return;
+
+        Sprite icon = (player.IsDefending && definition.AltIcon != null) ? definition.AltIcon : definition.Icon;
+
+        foreach (var slot in skillSlots)
+        {
+            if (slot != null && slot.SkillType == ESkillType.Utility_C)
+            {
+                slot.SetSkill(icon);
+            }
+        }
     }
 }

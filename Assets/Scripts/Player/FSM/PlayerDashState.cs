@@ -1,4 +1,5 @@
 ﻿using Player.Components;
+using Player.Core;
 using UnityEngine;
 
 public class PlayerDashState : IState
@@ -24,7 +25,7 @@ public class PlayerDashState : IState
 
         m_Player.IsInvincible = true;
         m_Player.Movement.ApplyDashLayer();
-        m_Player.CooldownManager.UseSkill(SkillType.Utility_C);
+        m_Player.CooldownManager.UseSkill(ESkillType.Utility_C);
         m_Player.Movement.SetHorizontalVelocity(m_DashDirection.x * m_Player.DashSpeed);
     }
 

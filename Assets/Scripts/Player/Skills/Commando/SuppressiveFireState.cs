@@ -1,34 +1,35 @@
 ﻿using Player.Components;
+using Player.FSM;
 using UnityEngine;
 
-namespace Player.Commando
+namespace Player.Skills.Commando
 {
     public class SuppressiveFireState : PlayerAttackState
     {
+        private readonly SkillDefinition m_Definition;
         private int m_CurrentShotCount = 0;
-        private bool m_IsSingleMode; 
+        private bool m_IsSingleMode;
 
-        public SuppressiveFireState(PlayerHub player, float duration)
-            : base(player, "", duration, SkillType.Ultimate_V) { }
+        public SuppressiveFireState(PlayerHub player, SkillDefinition definition)
+            : base(player, definition.AnimationName, definition.BaseDuration / player.Stats.AttackSpeed.Value, definition.SlotType)
+        {
+            m_Definition = definition;
+            m_CooldownOverride = definition.CooldownOverride;
+        }
 
         public override void Enter()
         {
             base.Enter();
-            m_Player.Rb.linearVelocity = Vector2.zero;
-            m_Player.CooldownManager.UseSkill(m_SkillType);
-
             m_IsSingleMode = m_Player.MovementInput.x != 0;
-
             if (m_IsSingleMode)
             {
                 float dir = Mathf.Sign(m_Player.MovementInput.x);
                 m_Player.transform.rotation = Quaternion.Euler(0, dir > 0 ? 0 : 180, 0);
-
-                m_Player.Anim.Play("SuppressiveFire_Single");
+                m_Player.Anim.Play(m_Definition.AnimationName);
             }
             else
             {
-                m_Player.Anim.Play("SuppressiveFire_Both"); 
+                m_Player.Anim.Play(m_Definition.AltAnimationName);
             }
         }
 
@@ -62,26 +63,31 @@ namespace Player.Commando
                 }
             }
 
-            var roll = m_Player.Combat.RollDamage(0.6f);
-            RaycastHit2D[] hits = m_Player.Combat.RaycastHitScan(shootOrigin, shootDirection, 30f);
-
+            var roll = m_Player.Combat.RollDamage(m_Definition.DamageMultiplier);
+            RaycastHit2D[] hits = m_Player.Combat.RaycastHitScan(shootOrigin, shootDirection, m_Definition.Range);
             bool hitSomething = false;
             foreach (RaycastHit2D hit in hits)
             {
                 IDamageable damageable = hit.collider.GetComponent<IDamageable>();
                 if (damageable != null)
                 {
-                    DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, hit.point, shootDirection, 0.5f);
+                    DamageInfo info = m_Player.Combat.CreateDamageInfo(roll, hit.point, shootDirection, m_Definition.KnockbackForce);
                     m_Player.Combat.ApplyDamage(damageable, info, hit.collider.gameObject);
                     hitSomething = true;
                 }
             }
 
-            if (hitSomething) m_Player.TriggerHitFeedback(shootDirection, 0.4f, 0f);
-            else m_Player.TriggerHitFeedback(shootDirection, 0.2f, 0f);
-            m_Player.PlayAddressableSFX(m_Player.V_SFXAddress);
+            if (hitSomething)
+            {
+                m_Player.TriggerHitFeedback(shootDirection, m_Definition.HitShakeForceOnHit, m_Definition.HitStopDuration);
+            }
+            else
+            {
+                m_Player.TriggerHitFeedback(shootDirection, m_Definition.HitShakeForceOnMiss, m_Definition.HitStopDuration);
+            }
+
+            string sfxAddress = string.IsNullOrEmpty(m_Definition.SFXAddress) ? m_Player.V_SFXAddress : m_Definition.SFXAddress;
+            m_Player.PlayAddressableSFX(sfxAddress);
         }
-
-
     }
 }

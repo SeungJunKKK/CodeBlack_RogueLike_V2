@@ -105,3 +105,13 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+
+# JetBrains AI Assistant 
+.aiassistant/
+*.DotSettings.user
+
+# CodeBlack 프로젝트 메모리 및 지침 (GitHub 노출 방지)
+CommonRules.md
+CodingRules.md
+

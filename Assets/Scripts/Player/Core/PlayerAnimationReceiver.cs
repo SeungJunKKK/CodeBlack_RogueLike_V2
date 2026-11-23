@@ -1,62 +1,64 @@
 ﻿using Player.Components;
 using UnityEngine;
 
-public class PlayerAnimationReceiver : MonoBehaviour
+namespace Player.Core
 {
-    private PlayerHub m_Player;
-    private PlayerInventory m_Inventory;
+    public class PlayerAnimationReceiver : MonoBehaviour
+    {
+        private PlayerHub m_Player;
+        private PlayerInventory m_Inventory;
 
-    private void Awake()
-    {
-        m_Player = GetComponentInParent<PlayerHub>();
-        m_Inventory = GetComponentInParent<PlayerInventory>();
-    }
+        private void Awake()
+        {
+            m_Player = GetComponentInParent<PlayerHub>();
+            m_Inventory = GetComponentInParent<PlayerInventory>();
+        }
 
-    public void EnableActionCancel()
-    {
-        if (m_Player != null)
+        public void EnableActionCancel()
         {
-            m_Player.EnableActionCancel();
+            if (m_Player != null)
+            {
+                m_Player.EnableActionCancel();
+            }
         }
-    }
 
-    public void OnSkillActionTrigger()
-    {
-        if (m_Player != null)
+        public void OnSkillActionTrigger()
         {
-            m_Player.OnSkillActionTrigger();
+            if (m_Player != null)
+            {
+                m_Player.OnSkillActionTrigger();
+            }
         }
-    }
-    public void EnableHitbox()
-    {
-        if (m_Player != null) m_Player.EnableHitbox();
-    }
 
-    public void DisableHitbox()
-    {
-        if (m_Player != null) m_Player.DisableHitbox();
-    }
-    public void FireBasicAttackEvent()
-    {
-        if (m_Inventory != null)
+        public void EnableHitbox()
         {
-            m_Inventory.OnBasicAttackTrigger();
+            if (m_Player != null) m_Player.EnableHitbox();
         }
-        else
-        {
-            Debug.LogWarning("<color=red>[경고] 부모 오브젝트에서 PlayerInventory를 찾을 수 없습니다!</color>");
-        }
-    }
-    public void TriggerAttackEvent()
-    {
-        if (m_Player is EnforcerController enforcer)
-        {
-            enforcer.TriggerAttackEvent();
-        }
-        else
-        {
-            Debug.LogWarning("<color=red>[경고] 현재 캐릭터가 EnforcerController가 아닙니다!</color>");
-        }
-    }
 
+        public void DisableHitbox()
+        {
+            if (m_Player != null) m_Player.DisableHitbox();
+        }
+
+        public void FireBasicAttackEvent()
+        {
+            if (m_Inventory != null)
+            {
+                m_Inventory.OnBasicAttackTrigger();
+            }
+            else
+            {
+                Debug.LogWarning("<color=red>[경고] 부모 오브젝트에서 PlayerInventory를 찾을 수 없습니다!</color>");
+            }
+        }
+
+        public void TriggerAttackEvent()
+        {
+            if (m_Player != null)
+            {
+                m_Player.OnSkillActionTrigger();
+            }
+        }
+
+    }
 }
