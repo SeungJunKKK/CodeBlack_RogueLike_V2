@@ -38,12 +38,7 @@ namespace Player.Components
         public int OriginalLayer { get; private set; }
         public IState CurrentState => m_CurrentState;
         public PlayerInventory Inventory => m_Inventory;
-
-        public virtual IState GetPrimaryAttackState() { return null; }
-        public virtual IState GetSecondaryAttackState() { return null; }
-        public virtual IState GetUtilitySkillState() { return null; }
-        public virtual IState GetUltimateSkillState() { return null; }
-
+        
         public SpriteRenderer SpriteRendererComponent { get; private set; }
 
         [Header("Defense System")]
@@ -178,10 +173,6 @@ namespace Player.Components
             if (Input.IsPrimaryAttackPressed && CooldownManager.IsSkillReady(ESkillType.Primary_Z))
             {
                 IState state = SkillCaster.CreateState(ESkillType.Primary_Z);
-                if (state == null)
-                {
-                    state = GetPrimaryAttackState();
-                }
                 if (state != null)
                 {
                     ChangeState(state);
@@ -193,10 +184,6 @@ namespace Player.Components
             if (Input.IsSecondaryAttackPressed && CooldownManager.IsSkillReady(ESkillType.Secondary_X))
             {
                 IState state = SkillCaster.CreateState(ESkillType.Secondary_X);
-                if (state == null)
-                {
-                    state = GetSecondaryAttackState();
-                }
                 if (state != null)
                 {
                     ChangeState(state);
@@ -208,10 +195,6 @@ namespace Player.Components
             if (Input.IsUtilitySkillPressed && CooldownManager.IsSkillReady(ESkillType.Utility_C))
             {
                 IState state = SkillCaster.CreateState(ESkillType.Utility_C);
-                if (state == null)
-                {
-                    state = GetUtilitySkillState();
-                }
                 if (state != null)
                 {
                     ChangeState(state);
@@ -223,10 +206,6 @@ namespace Player.Components
             if (Input.IsUltimateSkillPressed && CooldownManager.IsSkillReady(ESkillType.Ultimate_V))
             {
                 IState state = SkillCaster.CreateState(ESkillType.Ultimate_V);
-                if (state == null)
-                {
-                    state = GetUltimateSkillState();
-                }
                 if (state != null)
                 {
                     ChangeState(state);
