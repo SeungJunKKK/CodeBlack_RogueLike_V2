@@ -161,4 +161,3 @@ public struct EliteDiedEvent
     public GameObject Elite;
     public Vector2 Position;
 }
-

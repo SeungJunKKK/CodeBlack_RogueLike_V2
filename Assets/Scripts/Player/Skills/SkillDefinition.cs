@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Player.Skills
 {
+    // QWEN : 핵심 알고리즘 작성
     /// <summary>
     /// 스캔 판정 방식 종류 
     /// </summary>
@@ -68,6 +69,7 @@ namespace Player.Skills
         [Header("Projectile Optional")]
         public GameObject ProjectilePrefab;
         
+        // QWEN : 핵심 알고리즘 작성 (디버깅)
         /// <summary>
         /// 스킬 모듈 프리팹에서 모듈 템플릿 컴포넌트를 가져옵니다.
         /// </summary>

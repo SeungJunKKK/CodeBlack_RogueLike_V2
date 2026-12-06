@@ -1512,7 +1512,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 320, y: -145}
-  m_SizeDelta: {x: 40, y: 40}
+  m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3287461003441423516
 CanvasRenderer:
@@ -1595,7 +1595,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3874717375202120028}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: CharacterSelectManager, Assembly-CSharp
+        m_MethodName: OnDifficultyButtonClicked
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &3276207472223616168
 GameObject:
   m_ObjectHideFlags: 0
@@ -2525,6 +2537,7 @@ GameObject:
   - component: {fileID: 1713410138223032865}
   - component: {fileID: 2828765710708577252}
   - component: {fileID: 501609498475214563}
+  - component: {fileID: 939395896325187059}
   m_Layer: 5
   m_Name: Image
   m_TagString: Untagged
@@ -2579,7 +2592,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: fc5dd7d4bbc38d6458e9425e579f62dc, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2589,6 +2602,28 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!95 &939395896325187059
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5126900392221294183}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 22100000, guid: 0fa2036e3b87adb49b96c065edeeac98, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &5158366256062378042
 GameObject:
   m_ObjectHideFlags: 0
@@ -3288,7 +3323,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 480, y: -145}
-  m_SizeDelta: {x: 40, y: 40}
+  m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3751878350532399792
 CanvasRenderer:
@@ -3371,7 +3406,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 496831492226181032}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: CharacterSelectManager, Assembly-CSharp
+        m_MethodName: OnDifficultyButtonClicked
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 2
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &5593474859796214236
 GameObject:
   m_ObjectHideFlags: 0
@@ -3546,7 +3593,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 400, y: -145}
-  m_SizeDelta: {x: 40, y: 40}
+  m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1271570658025156089
 CanvasRenderer:
@@ -3629,7 +3676,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5107032238402175521}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: CharacterSelectManager, Assembly-CSharp
+        m_MethodName: OnDifficultyButtonClicked
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 1
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &5677362913715966026
 GameObject:
   m_ObjectHideFlags: 0
@@ -4071,7 +4130,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 6b0382717cb3aac46930206617210b1d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4091,7 +4150,7 @@ Animator:
   m_GameObject: {fileID: 6290994076859511493}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: c9d77136bfd2edf4586f49b5358e7bcf, type: 2}
+  m_Controller: {fileID: 22100000, guid: 8499839eec226e04ebd0cd40549afe57, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -5120,10 +5179,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d5c5142ed8f57348ae7b52ea578b740, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivorSlot
-  Data: {fileID: 0}
+  Data: {fileID: 11400000, guid: 385aaf6f54ecedf43915452bb496a573, type: 2}
   CharacterImage: {fileID: 501609498475214563}
   LockedSprite: {fileID: 21300000, guid: 57ad95636c8c0094bb102e7305344ecb, type: 3}
-  SlotAnimator: {fileID: 0}
+  SlotAnimator: {fileID: 939395896325187059}
 --- !u!1 &8019299632131892557
 GameObject:
   m_ObjectHideFlags: 0
@@ -5615,7 +5674,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 55e2b7ca49683924cbb262dd54281947, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bfcee70b914d744ba50cae6161a717, type: 3}
+  m_Name: Bandit
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivorData
+  SurvivorName: Bandit
+  Description: 
+  PlayerPrefab: {fileID: 7435904605620967543, guid: 44a92943ee7e8474aa26268335a5b988, type: 3}
+  SelectSprite: {fileID: 21300000, guid: fc5dd7d4bbc38d6458e9425e579f62dc, type: 3}
+  SelectAnimController: {fileID: 22100000, guid: 0fa2036e3b87adb49b96c065edeeac98, type: 2}
+  PrimarySkillDefinition: {fileID: 11400000, guid: b15aae248f0dc9645a00a64bae99f9d2, type: 2}
+  SecondarySkillDefinition: {fileID: 11400000, guid: f4222656520930c4c8ea2d3f1e62b697, type: 2}
+  UtilitySkillDefinition: {fileID: 11400000, guid: b4476154fa343594ca07f8491c286b30, type: 2}
+  UltimateSkillDefinition: {fileID: 11400000, guid: fb8e90760e55be54c8b3dd4a3f996997, type: 2}
+  StrengthenedUltimateSkillDefinition: {fileID: 11400000, guid: 4e7c821fdc39f444dac56e4fa2a0bbee, type: 2}
+  BaseMaxHealth: 115
+  BaseHealthRegen: 1.2
+  BaseDamage: 12
+  BaseArmor: 0
+  BaseMoveSpeed: 5
+  BaseAttackSpeed: 1.5
+  BaseCritChance: 0.1
+  BaseCritDamage: 2
+  HealthPerLevel: 34
+  HealthRegenPerLevel: 0.15
+  DamagePerLevel: 4
+  ArmorPerLevel: 2
+  AugmentPool: []
+  AugmentChoiceCount: 3

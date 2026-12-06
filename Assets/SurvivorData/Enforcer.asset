@@ -39,3 +39,9 @@ MonoBehaviour:
   HealthRegenPerLevel: 0.12
   DamagePerLevel: 3
   ArmorPerLevel: 2
+  AugmentPool:
+  - {fileID: 11400000, guid: b9cede0a23d33064ebdba9c6fccde532, type: 2}
+  - {fileID: 11400000, guid: c094743f34f88eb4b861176157e9fc82, type: 2}
+  - {fileID: 11400000, guid: 444a9ac3211466640a46540b6a172e27, type: 2}
+  - {fileID: 11400000, guid: d0cb053dc572f5c4d9757257844edce3, type: 2}
+  AugmentChoiceCount: 3

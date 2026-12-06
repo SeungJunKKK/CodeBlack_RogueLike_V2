@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Player.Skills;
 
@@ -39,4 +40,8 @@ public class SurvivorData : ScriptableObject
     public float HealthRegenPerLevel = 0.12f;
     public float DamagePerLevel = 3f;
     public float ArmorPerLevel = 2f;
+    
+    [Header("Augment Pool")]
+    public List<AugmentDefinition> AugmentPool = new List<AugmentDefinition>();
+    public int AugmentChoiceCount = 3;
 }

@@ -376,6 +376,7 @@ GameObject:
   - component: {fileID: -2880686990652575446}
   - component: {fileID: 4844091364164559522}
   - component: {fileID: 1278309290313915024}
+  - component: {fileID: 4954965064202892612}
   m_Layer: 6
   m_Name: Commando
   m_TagString: Player
@@ -738,6 +739,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34cdc17c4998457ab154f69b3a8591e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player.Skills.PlayerSkillCaster
+--- !u!114 &4954965064202892612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7435904605620967543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 793ccec9094b4affae0297ca58f15c10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Managers.PlayerAugmentManager
+  m_OffDelayTiming: 1
+  m_AugmentPool:
+  - {fileID: 11400000, guid: b9cede0a23d33064ebdba9c6fccde532, type: 2}
+  - {fileID: 11400000, guid: c094743f34f88eb4b861176157e9fc82, type: 2}
+  - {fileID: 11400000, guid: 444a9ac3211466640a46540b6a172e27, type: 2}
+  m_ChoiceCount: 3
+  m_TestAugment: {fileID: 11400000, guid: 444a9ac3211466640a46540b6a172e27, type: 2}
 --- !u!1 &7843936173498945902
 GameObject:
   m_ObjectHideFlags: 0
