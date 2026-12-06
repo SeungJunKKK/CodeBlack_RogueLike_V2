@@ -1,4 +1,4 @@
-# This .gitignore file should be placed at the root of your Unity project directory
+﻿# This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
 #
@@ -111,7 +111,10 @@ InitTestScene*.unity*
 .aiassistant/
 *.DotSettings.user
 
-# CodeBlack 프로젝트 메모리 및 지침 (GitHub 노출 방지)
+# CodeBlack ?꾨줈?앺듃 硫붾え由?諛?吏移?(GitHub ?몄텧 諛⑹?)
 CommonRules.md
 CodingRules.md
 
+
+ProfilerCaptures/
+*.data

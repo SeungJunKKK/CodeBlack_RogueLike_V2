@@ -81,7 +81,8 @@ namespace Player.Components
                     Animator dustAnim = dust.GetComponent<Animator>();
                     if (dustAnim != null)
                     {
-                        dustAnim.Play(animName);
+                        dustAnim.Play(animName,0,0f);
+                        dustAnim.Update(0f);
                     }
                     Destroy(dust, 0.5f);
                 }

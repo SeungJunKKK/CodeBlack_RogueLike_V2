@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 5090018372055051757}
   - component: {fileID: 7792207104465546169}
-  - component: {fileID: 4614665911486621979}
   - component: {fileID: 5382846516581781286}
+  - component: {fileID: 6770861006798133284}
   m_Layer: 0
   m_Name: VFX_DashDust
   m_TagString: Untagged
@@ -94,7 +94,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!95 &4614665911486621979
+--- !u!114 &5382846516581781286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3824649983267012304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa2ed839af57ed64eb4c9b5cedde19d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoDestroy
+  destroyTime: 0.3
+--- !u!95 &6770861006798133284
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -116,16 +129,3 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &5382846516581781286
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3824649983267012304}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa2ed839af57ed64eb4c9b5cedde19d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AutoDestroy
-  destroyTime: 0.3

@@ -146,5 +146,6 @@ public class PlayerStats : MonoBehaviour
         });
 
         Debug.Log($"[PlayerStats] 레벨업! 현재 레벨: {CurrentLevel}");
+        EventBus.Publish(new PlayerLeveledUpEvent{Level = CurrentLevel});
     }
 }

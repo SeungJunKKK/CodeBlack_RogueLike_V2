@@ -49,7 +49,8 @@ namespace Player.Components
         public float MaxFallSpeed = 10f;
 
         [Header("VFX Settings")]
-        [SerializeField] private GameObject m_ShieldSlamDustPrefab;
+        [SerializeField]
+        public GameObject m_ShieldSlamDustPrefab;
         public GameObject ShieldSlamDustPrefab => m_ShieldSlamDustPrefab;
 
         [Header("Effects (Addressable)")]

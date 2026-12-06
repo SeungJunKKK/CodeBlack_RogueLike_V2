@@ -55,19 +55,38 @@ namespace Player.Core
                 }
             }
         }
-
+        
+      
+        
         public bool IsSkillReady(ESkillType type)
         {
             var skill = Skills.Find(s => s.Type == type);
             return skill != null && skill.CurrentCooldown <= 0f;
         }
 
+        // AI작성 : 쿨다운 재정의 미적용 결함 수정 
         public void UseSkill(ESkillType type, float cooldownOverride = -1f)
         {
             var skill = Skills.Find(s => s.Type == type);
             if (skill != null && skill.CurrentCooldown <= 0f)
             {
+                if (cooldownOverride >= 0f)
+                {
+                    skill.MaxCooldown = cooldownOverride;
+                }
                 skill.CurrentCooldown = skill.MaxCooldown;
+                OnSkillCooldownChanged?.Invoke(skill.Type, skill.CurrentCooldown, skill.MaxCooldown);
+            }
+        }
+        
+        /// <summary>
+        /// 모든 스킬의 쿨다운을 초기화합니다. 밴딧 소등의 처치 보상 경로입니다.
+        /// </summary>
+        public void ResetAllCooldowns()
+        {
+            foreach (SkillData skill in Skills)
+            {
+                skill.CurrentCooldown = 0f;
                 OnSkillCooldownChanged?.Invoke(skill.Type, skill.CurrentCooldown, skill.MaxCooldown);
             }
         }

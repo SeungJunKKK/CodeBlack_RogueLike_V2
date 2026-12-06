@@ -13,6 +13,21 @@ public class PlayerSkillUI : MonoBehaviour
     private SkillCooldownManager cooldownManager;
     private bool isUIInitialized = false;
     private bool isDefendingCached = false;
+
+    
+    private void OnEnable()
+    {
+        EventBus.Subscribe<SkillEquippedEvent>(OnSkillEquipped);
+    }
+
+    private void OnDisable()
+    {
+        EventBus.Unsubscribe<SkillEquippedEvent>(OnSkillEquipped);
+    }
+    private void OnSkillEquipped(SkillEquippedEvent e)
+    {
+        InitSkillUI();
+    }
     
     private void Start()
     {
@@ -69,35 +84,50 @@ public class PlayerSkillUI : MonoBehaviour
         }
     }
 
+    // AI작성: Qwen
     private void InitSkillUI()
     {
-        if (player == null) return;
-
-        SurvivorData data = player.SurvivorData;
-        if (data == null || skillSlots == null) return;
-
-        // SkillSlotUI 개수에 맞춰 SkillDefinition 아이콘 할당
-        if (skillSlots.Count > 0) skillSlots[0]?.SetSkill(data.PrimarySkillDefinition?.Icon);
-        if (skillSlots.Count > 1) skillSlots[1]?.SetSkill(data.SecondarySkillDefinition?.Icon);
-        if (skillSlots.Count > 2) skillSlots[2]?.SetSkill(data.UtilitySkillDefinition?.Icon);
-        if (skillSlots.Count > 3) skillSlots[3]?.SetSkill(data.UltimateSkillDefinition?.Icon);
-        if (skillSlots.Count > 4) skillSlots[4]?.SetSkill(data.StrengthenedUltimateSkillDefinition?.Icon);
-
+        if (player == null || player.SkillCaster == null)
+        {
+            return;
+        }
+        if (skillSlots == null)
+        {
+            return;
+        }
+        if (skillSlots.Count > 0)
+        {
+            skillSlots[0]?.SetSkill(player.SkillCaster.GetDefinition(ESkillType.Primary_Z)?.Icon);
+        }
+        if (skillSlots.Count > 1)
+        {
+            skillSlots[1]?.SetSkill(player.SkillCaster.GetDefinition(ESkillType.Secondary_X)?.Icon);
+        }
+        if (skillSlots.Count > 2)
+        {
+            skillSlots[2]?.SetSkill(player.SkillCaster.GetDefinition(ESkillType.Utility_C)?.Icon);
+        }
+        if (skillSlots.Count > 3)
+        {
+            skillSlots[3]?.SetSkill(player.SkillCaster.GetDefinition(ESkillType.Ultimate_V)?.Icon);
+        }
         isDefendingCached = player.IsDefending;
         UpdateUtilityIcon();
-        
         isUIInitialized = true;
     }
+
     private void UpdateUtilityIcon()
     {
-        SurvivorData data = player.SurvivorData;
-        if (data == null || skillSlots == null) return;
-
-        SkillDefinition definition = data.UtilitySkillDefinition;
-        if (definition == null) return;
-
+        if (player == null || player.SkillCaster == null || skillSlots == null)
+        {
+            return;
+        }
+        SkillDefinition definition = player.SkillCaster.GetDefinition(ESkillType.Utility_C);
+        if (definition == null)
+        {
+            return;
+        }
         Sprite icon = (player.IsDefending && definition.AltIcon != null) ? definition.AltIcon : definition.Icon;
-
         foreach (var slot in skillSlots)
         {
             if (slot != null && slot.SkillType == ESkillType.Utility_C)

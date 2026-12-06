@@ -19,6 +19,7 @@ MonoBehaviour:
 
 '
   Icon: {fileID: 21300000, guid: 3cba7455a9686e9499945a180e027e38, type: 3}
+  AltIcon: {fileID: 0}
   SkillModulePrefab: {fileID: 5375595221698235782, guid: 934681b4407a5a342b94aeab8294620f, type: 3}
   BaseDuration: 0.4
   CooldownOverride: -1
@@ -26,7 +27,7 @@ MonoBehaviour:
   AnimationName: Enforcer_Attack
   AltAnimationName: Enforcer_Shield_Attack
   SFXAddress: 
-  DustPrefab: {fileID: 0}
+  DustPrefab: {fileID: 3824649983267012304, guid: 6ec33161be7b9a848a07b66646a5c304, type: 3}
   ScanType: 3
   DamageMultiplier: 1.6
   Range: 1.5
